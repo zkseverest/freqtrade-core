@@ -507,7 +507,7 @@
     }
   },
   "dataformat_ohlcv": "feather",
-  "recursive_strategy_search": true,
+  "recursive_strategy_search": false,
   "freqaimodel_path": "/freqtrade/user_data/freqai_models_macross2h_pf",
   "macross": {
     "leverage": 10.0
