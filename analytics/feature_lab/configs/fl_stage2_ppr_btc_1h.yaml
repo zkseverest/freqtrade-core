@@ -1,0 +1,52 @@
+name: fl_stage2_ppr_btc_1h
+userdata_dir: /root/freqtrade-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# Stage 2: тот же таргет/тот же пул фич, но MI/perm считаются ТОЛЬКО на PPR-барах.
+# Цель — найти фичи которые предсказывают именно качество PPR-сигнала.
+# Сравнение с Stage 1 даст: универсальное ядро / PPR-специфичное / адверсарное.
+target:
+  module: atr_hit_21
+  params:
+    horizon: 12
+    TP_K: 2.0
+    SL_K: 1.0
+    atr_period: 14
+
+mask: ppr_any                # имя модуля из analytics/signals/
+
+groups:
+  - momentum
+  - trend
+  - volatility
+  - volume
+  - time_features
+  - microstructure
+  - regime
+  - returns
+  - multi_timeframe
+  - swing_position
+  - ichimoku
+  - macd_extended
+  - divergence
+  - sequence_patterns
+  - inter_pair_indices
+
+use_reduced: true
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.95
+  mi_top_n: 100
+  perm_repeats: 5
+  perm_splits: 3
+  final_top_n: 30            # на mask-барах выборка меньше, финал тоже компактнее
+  perm_min_samples: 200      # снижено для PPR (8-12% баров → ~700-1000 паттерн-баров на год)
+  vif_filter: true
+  vif_threshold: 10.0
+  vif_min_features: 6
+  compute_vif: true

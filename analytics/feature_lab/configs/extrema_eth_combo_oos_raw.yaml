@@ -1,0 +1,42 @@
+name: extrema_eth_combo_oos_raw
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20260101-20260623   # OOS (2026)
+
+# Таргет: extrema_smoothed order=12 (изученный оптимум; corr честной фичи 0.39, IC t1 0.47)
+target:
+  module: extrema_smoothed
+  params:
+    order: 12
+
+# Кандидатный пул групп (a-priori по тезису + перенос IC>0.4 IS≈OOS):
+# momentum/returns/trend/impulse — детекция разворота (геометрия отката);
+# levels/swing_position — денежный драйвер из ExtremaFreqAI (dist до поддержки);
+# volatility/regime/macd_extended/smart_money — контекст режима.
+# Исключены нулевые (time/speed/divergence/orderflow_intrabar) и orderflow (нужен feather).
+groups:
+  - momentum
+  - returns
+  - trend
+  - impulse
+  - levels
+  - swing_position
+  - volatility
+  - regime
+  - macd_extended
+  - smart_money
+
+use_reduced: false
+
+# Пайплайн по мандату пользователя: corr>0.90 dedup, VIF>10, БЕЗ PCA/регуляризации.
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.90
+  mi_top_n: 30
+  perm_repeats: 3
+  perm_splits: 2
+  final_top_n: 20
+  compute_vif: true

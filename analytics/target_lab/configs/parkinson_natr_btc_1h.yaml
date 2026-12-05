@@ -1,0 +1,19 @@
+name: parkinson_natr_btc_1h
+userdata_dir: /home/dev/trade/user_data
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+target_module: parkinson_natr
+variants:
+  - name: park12_12h
+    target_params: {lookback: 12, horizon: 12}
+  - name: park12_24h
+    target_params: {lookback: 12, horizon: 24}
+  - name: park24_12h
+    target_params: {lookback: 24, horizon: 12}
+  - name: park24_24h
+    target_params: {lookback: 24, horizon: 24}

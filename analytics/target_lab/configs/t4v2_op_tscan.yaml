@@ -1,0 +1,18 @@
+# Бриф MACross2h Tier4 v2 §11.3 (блок L, скрин L0) — штатный target_lab.cli: распределение метки на маске креста OP 2h
+# (EMA 10/40, env MA_CROSS_PRIMARY=10/40/ema) и IC reference-фичи модуля. Oracle / Tradability / Stability для меток без
+# знака сделки смысла не имеют (cli трактует метку как сигнал лонга; 2h нет в periods_per_year → 24·365).
+# Предсказуемость моделью, годы, якоря и связь с R сделок — t4v2_op_l0_screen.yaml (_t4v2_op_l0_screen.py).
+# ⚠️ Модуль trend_scanning не знает стороны креста (знак = лонг). По направлению креста — только в
+# _t4v2_op_l0_screen.py (dir: signed, метка × d).
+name: t4v2_op_tscan
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: OP/USDT:USDT
+timeframe: 2h
+candle_type: futures
+timerange: 20230101-20260101
+fee: 0.0006
+mask: ma_cross_any
+target_module: trend_scanning
+variants:
+  - {name: tscan_8_48, target_params: {horizon: 48, hmin: 8, step: 8}}

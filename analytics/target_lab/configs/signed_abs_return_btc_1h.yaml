@@ -1,0 +1,19 @@
+name: signed_abs_return_btc_1h
+userdata_dir: /home/dev/trade/user_data
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+target_module: signed_abs_return
+variants:
+  - name: signed24h_ema20
+    target_params: {horizon: 24, ema_period: 20, atr_period: 14, clip_pct: 90.0}
+  - name: signed24h_ema50
+    target_params: {horizon: 24, ema_period: 50, atr_period: 14, clip_pct: 90.0}
+  - name: signed24h_ema200
+    target_params: {horizon: 24, ema_period: 200, atr_period: 14, clip_pct: 90.0}
+  - name: signed12h_ema50
+    target_params: {horizon: 12, ema_period: 50, atr_period: 14, clip_pct: 90.0}

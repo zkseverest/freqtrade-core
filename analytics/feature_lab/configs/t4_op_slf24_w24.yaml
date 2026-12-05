@@ -1,0 +1,33 @@
+name: t4_op_slf24_w24
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: OP/USDT:USDT
+timeframe: 2h
+candle_type: futures
+timerange: 20230101-20250101
+target:
+  module: ma_cross_stop_survival
+  params:
+    horizon: 24
+    sl_mult: 3.0
+    mode: sl_first
+    tp_mult: 6.0
+    short: 10
+    long: 40
+    kind: ema
+mask: ma_cross_any
+groups:
+- ma_geometry
+- ma_geometry_ext
+- ma_cross_context
+use_reduced: false
+selection:
+  max_nan_ratio: 0.35
+  corr_threshold: 0.9
+  mi_top_n: 60
+  perm_repeats: 5
+  perm_splits: 3
+  perm_min_samples: 150
+  final_top_n: 14
+  vif_filter: true
+  vif_threshold: 10.0

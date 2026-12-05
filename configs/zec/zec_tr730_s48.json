@@ -1,0 +1,207 @@
+{
+ "max_open_trades": 1,
+ "stake_currency": "USDT",
+ "stake_amount": 100,
+ "tradable_balance_ratio": 0.99,
+ "dry_run": true,
+ "dry_run_wallet": 5000,
+ "stoploss": -0.1,
+ "use_custom_stoploss": true,
+ "order_types": {
+  "entry": "limit",
+  "exit": "limit",
+  "emergency_exit": "market",
+  "stoploss": "market",
+  "stoploss_on_exchange": false
+ },
+ "order_time_in_force": {
+  "entry": "GTC",
+  "exit": "GTC"
+ },
+ "trading_mode": "futures",
+ "margin_mode": "isolated",
+ "exchange": {
+  "name": "binance",
+  "key": "",
+  "secret": "",
+  "ccxt_config": {
+   "enableRateLimit": true,
+   "options": {
+    "defaultType": "future"
+   }
+  },
+  "pair_whitelist": [
+   "ZEC/USDT:USDT"
+  ],
+  "pair_blacklist": []
+ },
+ "entry_pricing": {
+  "price_side": "other",
+  "use_order_book": true,
+  "order_book_top": 1
+ },
+ "exit_pricing": {
+  "price_side": "other",
+  "use_order_book": true,
+  "order_book_top": 1
+ },
+ "pairlists": [
+  {
+   "method": "StaticPairList"
+  }
+ ],
+ "bot_name": "zec_tr730_s48",
+ "initial_state": "running",
+ "internals": {
+  "process_throttle_secs": 5
+ },
+ "freqai": {
+  "enabled": true,
+  "purge_old_models": 2,
+  "save_backtest_models": false,
+  "freqaimodel": "XGBoostRegressorMultiTarget",
+  "identifier": "zec_tr730_s48",
+  "trade_leverage": 3.0,
+  "train_period_days": 730,
+  "backtest_period_days": 14,
+  "live_retrain_hours": 336,
+  "expiration_hours": 96,
+  "fl_groups": [
+   "changepoint",
+   "interactions",
+   "macd_extended",
+   "multi_timeframe",
+   "prediction_proxy",
+   "regime",
+   "returns",
+   "time",
+   "trend",
+   "volatility",
+   "volume"
+  ],
+  "feature_keep": [
+   "returns__autocorr_1_50",
+   "changepoint__cusum_h12_last_sign",
+   "time__dow_sin",
+   "multi_timeframe__4h_ema_cross",
+   "changepoint__cusum_h6_flips",
+   "regime__choppiness_28",
+   "returns__autocorr_1_20",
+   "time__dom_sin",
+   "prediction_proxy__ppx_uncertainty_48",
+   "volume__obv_change_50",
+   "changepoint__cusum_h12_asym",
+   "changepoint__cusum_h6_asym",
+   "prediction_proxy__ppx_uncertainty_96",
+   "time__is_us",
+   "time__hour_sin",
+   "volatility__gk_vol_30",
+   "interactions__i_zec_calm_trend",
+   "changepoint__cusum_x_vol",
+   "prediction_proxy__ppx_momentum_24",
+   "trend__macd_hist",
+   "volatility__atr_ratio_50",
+   "macd_extended__hist_energy_20",
+   "volatility__expansion_age_96",
+   "prediction_proxy__ppx_momentum_12",
+   "time__is_europe",
+   "multi_timeframe__4h_atr_pct"
+  ],
+  "dt_params": {
+   "horizon": 72,
+   "meta_horizon": 24,
+   "atr_period": 14,
+   "vol_denom_bars": 24,
+   "vol_rank_win": 200,
+   "vol_target_mode": "percentile",
+   "feature_lags": 0,
+   "use_mae_target": true,
+   "use_dual_family": false,
+   "use_regime_target": false,
+   "mae_horizon": 12
+  },
+  "entry_params": {
+   "vol_gate_min": -999.0,
+   "vol_gate_max": null,
+   "entry_style": "state",
+   "meta_min_r": 0.022,
+   "max_trade_hours": 24,
+   "sl_atr_mult": 1.5,
+   "tp_atr_mult": 3.0,
+   "vol_gate_mode": "abs",
+   "mae_veto_max": 1.06,
+   "cls_tp_min": 0.0,
+   "dual_gate_logic": "and"
+  },
+  "feature_parameters": {
+   "include_timeframes": [
+    "1h"
+   ],
+   "indicator_periods_candles": [
+    1
+   ],
+   "label_period_candles": 72,
+   "include_shifted_candles": 0,
+   "DI_threshold": 1.5,
+   "use_SVM_to_remove_outliers": false,
+   "weight_factor": 0.9,
+   "plot_feature_importances": 0,
+   "noise_standard_deviation": 0.0,
+   "principal_component_analysis": false,
+   "include_corr_pairlist": [],
+   "feature_keep": [
+    "returns__autocorr_1_50",
+    "changepoint__cusum_h12_last_sign",
+    "time__dow_sin",
+    "multi_timeframe__4h_ema_cross",
+    "changepoint__cusum_h6_flips",
+    "regime__choppiness_28",
+    "returns__autocorr_1_20",
+    "time__dom_sin",
+    "prediction_proxy__ppx_uncertainty_48",
+    "volume__obv_change_50",
+    "changepoint__cusum_h12_asym",
+    "changepoint__cusum_h6_asym",
+    "prediction_proxy__ppx_uncertainty_96",
+    "time__is_us",
+    "time__hour_sin",
+    "volatility__gk_vol_30",
+    "interactions__i_zec_calm_trend",
+    "changepoint__cusum_x_vol",
+    "prediction_proxy__ppx_momentum_24",
+    "trend__macd_hist",
+    "volatility__atr_ratio_50",
+    "macd_extended__hist_energy_20",
+    "volatility__expansion_age_96",
+    "prediction_proxy__ppx_momentum_12",
+    "time__is_europe",
+    "multi_timeframe__4h_atr_pct"
+   ]
+  },
+  "data_split_parameters": {
+   "test_size": 0.15,
+   "shuffle": false
+  },
+  "model_training_parameters": {
+   "n_estimators": 400,
+   "learning_rate": 0.02,
+   "max_depth": 6,
+   "min_child_weight": 100,
+   "subsample": 0.7,
+   "colsample_bytree": 0.7,
+   "reg_alpha": 0.5,
+   "reg_lambda": 2.0,
+   "tree_method": "hist",
+   "eval_metric": "rmse",
+   "verbosity": 1,
+   "n_jobs": 3,
+   "seed": 48,
+   "seed_ensemble_k": 3
+  },
+  "activate_tensorboard": false,
+  "primary_target": "meta_outcome",
+  "ppr_sample_weight_multiplier": 3.0
+ },
+ "strategy": "IchimokuZEC",
+ "timerange": "20250101-20260101"
+}

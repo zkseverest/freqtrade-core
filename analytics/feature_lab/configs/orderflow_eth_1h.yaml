@@ -1,0 +1,34 @@
+name: orderflow_eth_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240701-20260501
+
+# Каталог ордерфлоу из aggTrades (перп + спот). Колонки of_* подмешиваются
+# в df и используются группой orderflow. market по умолчанию um (перп);
+# спот-файл (ETHUSDT-spot-...) подхватывается автоматически если есть.
+orderflow_dir: /home/dev/trade/user-data-ai/data/binance/orderflow
+orderflow_market: um
+
+# Таргет — atr_ratio (волатильность): именно её ордерфлоу предсказывает сильно.
+# Для проверки направленных признаков сменить на forward_sharpe/signed_abs_return.
+target:
+  module: atr_ratio
+  params:
+    horizon: 12
+    atr_period: 14
+
+mask: always_on
+
+groups:
+  - orderflow
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.35
+  corr_threshold: 0.95
+  mi_top_n: 30
+  final_top_n: 15

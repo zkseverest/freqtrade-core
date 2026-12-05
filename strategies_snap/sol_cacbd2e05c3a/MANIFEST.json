@@ -1,0 +1,47 @@
+{
+ "name": "sol",
+ "hash": "cacbd2e05c3a",
+ "created_utc": "2026-07-22T08:16:18+00:00",
+ "n_files": 32,
+ "files": {
+  "CascadeIchimokuXGB.py": "fa188442dfea",
+  "IchimokuFreqAI_1h_SOL.py": "60ecca4db157",
+  "IchimokuFreqAI_4h_ETH.py": "670109f0d44c",
+  "fl_cross_market.py": "c94f103f11a8",
+  "fl_divergence.py": "ada7f51da199",
+  "fl_event_calendar.py": "92134e0b024c",
+  "fl_f0.py": "99b662f736c4",
+  "fl_ichimoku.py": "12f23b30ca32",
+  "fl_ichimoku_ext.py": "94e1474dcccd",
+  "fl_impulse.py": "a4bc3166b861",
+  "fl_interactions.py": "efa2680779db",
+  "fl_levels.py": "1adf67c2a86a",
+  "fl_macd_extended.py": "71e883a22d59",
+  "fl_microstructure.py": "53455c2b0ea8",
+  "fl_momentum.py": "74d48c4f36a6",
+  "fl_multi_timeframe.py": "e4da5b9064e4",
+  "fl_orderflow.py": "b8f67aea6d9a",
+  "fl_orderflow_intrabar.py": "9d96c5df5bc8",
+  "fl_positioning.py": "5bdd4719eb74",
+  "fl_prediction_proxy.py": "fe3978cc82c0",
+  "fl_regime.py": "a94f718c2426",
+  "fl_returns.py": "e1d061665392",
+  "fl_sequence_patterns.py": "2a94d40dd32d",
+  "fl_smart_money.py": "ae143171d169",
+  "fl_speed.py": "b0d34938a4c3",
+  "fl_strategy_metrics.py": "87b9b161a5a7",
+  "fl_swing_position.py": "10e525f2e379",
+  "fl_time_features.py": "40daa4b5c73f",
+  "fl_trend.py": "aabfa75621b9",
+  "fl_tsmom_slow.py": "ebea9e4a710d",
+  "fl_volatility.py": "5735c24534d7",
+  "fl_volume.py": "3913ab87aae5"
+ },
+ "sealed_utc": "2026-07-22T08:21:33+00:00",
+ "patches_vs_shared": {
+  "fl_interactions.py": {
+   "источник": "ce1add8e060c",
+   "в снимке": "efa2680779db"
+  }
+ }
+}

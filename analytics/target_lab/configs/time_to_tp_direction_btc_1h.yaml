@@ -1,0 +1,15 @@
+name: time_to_tp_direction_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+fee: 0.0005
+
+target_module: time_to_tp
+variants:
+  - name: long_K1_h24
+    target_params: {TP_K: 1.0, horizon: 24, direction: long}
+  - name: short_K1_h24
+    target_params: {TP_K: 1.0, horizon: 24, direction: short}

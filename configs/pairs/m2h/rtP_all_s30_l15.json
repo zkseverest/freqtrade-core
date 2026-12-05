@@ -1,0 +1,459 @@
+{
+ "max_open_trades": 21,
+ "stake_currency": "USDT",
+ "stake_amount": 100,
+ "tradable_balance_ratio": 0.99,
+ "dry_run": true,
+ "dry_run_wallet": 100000,
+ "fiat_display_currency": "USD",
+ "timeframe": "2h",
+ "trading_mode": "futures",
+ "margin_mode": "isolated",
+ "fee": 0.0006,
+ "unfilledtimeout": {
+  "entry": 10,
+  "exit": 10,
+  "unit": "minutes"
+ },
+ "order_types": {
+  "entry": "market",
+  "exit": "market",
+  "emergency_exit": "market",
+  "stoploss": "market",
+  "stoploss_on_exchange": false
+ },
+ "entry_pricing": {
+  "price_side": "other",
+  "use_order_book": true,
+  "order_book_top": 1,
+  "price_last_balance": 0.0,
+  "check_depth_of_market": {
+   "enabled": false,
+   "bids_to_ask_delta": 1
+  }
+ },
+ "exit_pricing": {
+  "price_side": "other",
+  "use_order_book": true,
+  "order_book_top": 1
+ },
+ "exchange": {
+  "name": "binance",
+  "key": "",
+  "secret": "",
+  "ccxt_config": {},
+  "ccxt_async_config": {},
+  "pair_whitelist": [
+   "IOTA/USDT:USDT",
+   "DOT/USDT:USDT",
+   "NEAR/USDT:USDT",
+   "ENJ/USDT:USDT",
+   "AAVE/USDT:USDT",
+   "DASH/USDT:USDT",
+   "ADA/USDT:USDT",
+   "LTC/USDT:USDT",
+   "SOL/USDT:USDT",
+   "BTC/USDT:USDT",
+   "BNB/USDT:USDT",
+   "ETH/USDT:USDT",
+   "XRP/USDT:USDT",
+   "XLM/USDT:USDT",
+   "LINK/USDT:USDT",
+   "ATOM/USDT:USDT",
+   "1INCH/USDT:USDT",
+   "1000SHIB/USDT:USDT",
+   "TRX/USDT:USDT",
+   "XMR/USDT:USDT",
+   "OP/USDT:USDT",
+   "BAND/USDT:USDT"
+  ],
+  "pair_blacklist": []
+ },
+ "pairlists": [
+  {
+   "method": "StaticPairList"
+  }
+ ],
+ "dataformat_ohlcv": "feather",
+ "bot_loop_start_timeout": 60,
+ "initial_state": "stopped",
+ "internals": {
+  "process_throttle_secs": 5
+ },
+ "startup_candle_count": 2400,
+ "position_adjustment_enable": true,
+ "bot_name": "MACross-2H-rtP_all_s30_l15",
+ "macross": {
+  "leverage": 10.0
+ },
+ "macross_pairs": {
+  "IOTA/USDT:USDT": {
+   "kind": "wma",
+   "short": 20,
+   "long": 100,
+   "sl_mult": 4.0,
+   "tp_mult": 4.0,
+   "max_bars": 48,
+   "ratchet": {
+    "mode": "on",
+    "gate": [
+     "ma",
+     "ob",
+     "rev"
+    ],
+    "step": 3.0,
+    "lock": 1.5
+   }
+  },
+  "DOT/USDT:USDT": {
+   "kind": "sma",
+   "short": 10,
+   "long": 50,
+   "sl_mult": 2.5,
+   "tp_mult": 5.0,
+   "max_bars": 72,
+   "dtrend_gate": {
+    "max_q": 0.67
+   }
+  },
+  "NEAR/USDT:USDT": {
+   "kind": "ema",
+   "short": 8,
+   "long": 34,
+   "sl_mult": 2.0,
+   "tp_mult": 5.0,
+   "max_bars": 48,
+   "runner_mode": "th"
+  },
+  "ENJ/USDT:USDT": {
+   "kind": "sma",
+   "short": 10,
+   "long": 50,
+   "sl_mult": 2.5,
+   "tp_mult": 5.0,
+   "max_bars": 48,
+   "runner_mode": "trailc",
+   "runner_trail_atr": 5.0,
+   "sizing": {
+    "wtrend": {
+     "up": 2.0,
+     "down": 0.25
+    }
+   }
+  },
+  "AAVE/USDT:USDT": {
+   "kind": "wma",
+   "short": 10,
+   "long": 50,
+   "sl_mult": 3.0,
+   "tp_mult": 5.0,
+   "max_bars": 72,
+   "runner_mode": "trailc",
+   "runner_trail_atr": 2.5,
+   "sizing": {
+    "wtrend": {
+     "up": 2.0,
+     "down": 0.25
+    }
+   }
+  },
+  "DASH/USDT:USDT": {
+   "kind": "ema",
+   "short": 8,
+   "long": 34,
+   "sl_mult": 3.0,
+   "tp_mult": 4.0,
+   "max_bars": 96,
+   "sizing": {
+    "wtrend": {
+     "up": 2.0,
+     "down": 0.25
+    }
+   },
+   "ratchet": {
+    "mode": "on",
+    "gate": [
+     "ma",
+     "ob",
+     "rev"
+    ],
+    "step": 3.0,
+    "lock": 1.5
+   }
+  },
+  "ADA/USDT:USDT": {
+   "kind": "ema",
+   "short": 12,
+   "long": 48,
+   "sl_mult": 2.5,
+   "tp_mult": 6.0,
+   "max_bars": 96,
+   "runner_mode": "trailc",
+   "runner_trail_atr": 4.0,
+   "sizing": {
+    "wtrend": {
+     "up": 2.0,
+     "down": 0.25
+    }
+   }
+  },
+  "LTC/USDT:USDT": {
+   "kind": "wma",
+   "short": 10,
+   "long": 50,
+   "sl_mult": 3.0,
+   "tp_mult": 4.0,
+   "max_bars": 96,
+   "intra": {
+    "enabled": true,
+    "pullback_atr": 0.35,
+    "target_atr": 1.5,
+    "trigger": "rate"
+   },
+   "sizing": {
+    "wtrend": {
+     "up": 2.0,
+     "down": 0.25
+    }
+   },
+   "ratchet": {
+    "mode": "on",
+    "gate": [
+     "ma",
+     "ob",
+     "rev"
+    ],
+    "step": 3.0,
+    "lock": 1.5
+   }
+  },
+  "SOL/USDT:USDT": {
+   "kind": "ema",
+   "short": 12,
+   "long": 48,
+   "sl_mult": 3.0,
+   "tp_mult": 6.0,
+   "max_bars": 96,
+   "exit_be_r": 0.75
+  },
+  "BTC/USDT:USDT": {
+   "kind": "sma",
+   "short": 10,
+   "long": 50,
+   "sl_mult": 3.0,
+   "tp_mult": 6.0,
+   "max_bars": 96,
+   "intra": {
+    "enabled": true,
+    "pullback_atr": 0.75,
+    "target_atr": 3.0,
+    "trigger": "rate"
+   }
+  },
+  "BNB/USDT:USDT": {
+   "kind": "ema",
+   "short": 8,
+   "long": 34,
+   "sl_mult": 3.0,
+   "tp_mult": 4.0,
+   "max_bars": 96,
+   "intra": {
+    "enabled": true,
+    "pullback_atr": 0.35,
+    "target_atr": 1.5,
+    "trigger": "rate"
+   },
+   "sizing": {
+    "wtrend": {
+     "up": 2.0,
+     "down": 0.5
+    }
+   },
+   "runner_mode": "trailc",
+   "runner_trail_atr": 2.0
+  },
+  "ETH/USDT:USDT": {
+   "kind": "wma",
+   "short": 12,
+   "long": 48,
+   "sl_mult": 3.0,
+   "tp_mult": 5.0,
+   "max_bars": 72,
+   "runner_mode": "trailc",
+   "runner_trail_atr": 5.0
+  },
+  "XRP/USDT:USDT": {
+   "kind": "sma",
+   "short": 8,
+   "long": 34,
+   "sl_mult": 2.5,
+   "tp_mult": 5.0,
+   "max_bars": 72,
+   "intra": {
+    "enabled": true,
+    "pullback_atr": 0.35,
+    "target_atr": 3.0,
+    "trigger": "rate"
+   },
+   "sizing": {
+    "wtrend": {
+     "up": 2.0,
+     "down": 0.25
+    }
+   },
+   "ratchet": {
+    "mode": "on",
+    "gate": [
+     "ma",
+     "ob",
+     "rev"
+    ],
+    "step": 3.0,
+    "lock": 1.5
+   }
+  },
+  "XLM/USDT:USDT": {
+   "kind": "sma",
+   "short": 10,
+   "long": 50,
+   "sl_mult": 2.5,
+   "tp_mult": 5.0,
+   "max_bars": 48,
+   "runner_mode": "trailc",
+   "runner_trail_atr": 2.0
+  },
+  "LINK/USDT:USDT": {
+   "kind": "sma",
+   "short": 10,
+   "long": 40,
+   "sl_mult": 2.5,
+   "tp_mult": 3.0,
+   "max_bars": 72
+  },
+  "ATOM/USDT:USDT": {
+   "kind": "sma",
+   "short": 10,
+   "long": 40,
+   "sl_mult": 2.5,
+   "tp_mult": 3.0,
+   "max_bars": 72,
+   "vol_state": {
+    "enabled": true,
+    "log_entries": false
+   },
+   "regime": {
+    "enabled": true,
+    "gate_p": 0.5,
+    "file": "/freqtrade/user_data/configs/regime2h/ATOM_2h_A_d30_Em_volrank.csv"
+   }
+  },
+  "1INCH/USDT:USDT": {
+   "kind": "ema",
+   "short": 8,
+   "long": 34,
+   "sl_mult": 2.5,
+   "tp_mult": 6.0,
+   "max_bars": 72
+  },
+  "1000SHIB/USDT:USDT": {
+   "kind": "sma",
+   "short": 8,
+   "long": 34,
+   "sl_mult": 3.0,
+   "tp_mult": 4.0,
+   "max_bars": 96,
+   "intra": {
+    "enabled": true,
+    "pullback_atr": 0.25,
+    "target_atr": 2.0,
+    "trigger": "rate"
+   },
+   "sizing": {
+    "wtrend": {
+     "up": 2.0,
+     "down": 0.25
+    }
+   },
+   "runner_mode": "trailc",
+   "runner_trail_atr": 5.0
+  },
+  "TRX/USDT:USDT": {
+   "kind": "sma",
+   "short": 5,
+   "long": 20,
+   "sl_mult": 1.5,
+   "tp_mult": 4.0,
+   "max_bars": 96,
+   "runner_mode": "trailc",
+   "runner_trail_atr": 2.0,
+   "sizing": {
+    "wtrend": {
+     "up": 2.0,
+     "down": 0.5
+    }
+   }
+  },
+  "XMR/USDT:USDT": {
+   "kind": "sma",
+   "short": 5,
+   "long": 20,
+   "sl_mult": 2.0,
+   "tp_mult": 6.0,
+   "max_bars": 96,
+   "intra": {
+    "enabled": true,
+    "pullback_atr": 0.5,
+    "target_atr": 3.0,
+    "trigger": "rate"
+   },
+   "sizing": {
+    "wtrend": {
+     "up": 2.0,
+     "down": 0.25
+    }
+   }
+  },
+  "OP/USDT:USDT": {
+   "kind": "ema",
+   "short": 10,
+   "long": 40,
+   "sl_mult": 3.0,
+   "tp_mult": 6.0,
+   "max_bars": 48,
+   "intra": {
+    "enabled": true,
+    "pullback_atr": 0.35,
+    "target_atr": 3.0,
+    "trigger": "rate"
+   },
+   "sizing": {
+    "wtrend": {
+     "up": 2.0,
+     "down": 0.5
+    }
+   },
+   "leverage": 5.0
+  },
+  "BAND/USDT:USDT": {
+   "kind": "sma",
+   "short": 5,
+   "long": 20,
+   "sl_mult": 2.0,
+   "tp_mult": 5.0,
+   "max_bars": 72,
+   "sizing": {
+    "natr_target": 0.05
+   },
+   "ratchet": {
+    "mode": "on",
+    "gate": [
+     "ma",
+     "ob",
+     "rev"
+    ],
+    "step": 3.0,
+    "lock": 1.5
+   }
+  }
+ }
+}

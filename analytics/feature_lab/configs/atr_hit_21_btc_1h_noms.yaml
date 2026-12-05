@@ -1,0 +1,50 @@
+name: atr_hit_21_btc_1h_noms
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# FL без маски (always_on) — отбираем фичи которые важны на ВСЕХ барах.
+# Это соответствует тому как модель реально обучается (100% баров + sample_weight×5 на PPR).
+# Цель: закрыть расхождение FL-PPR vs фактический FI:
+#   - 4h_trend (#1 FI), 1d_atr_pct (#2 FI), atr_ratio (#3 FI) не видел FL с маской PPR
+#   - swing_position weekly (#7, #13 FI) — новые горизонты 48/120/240h
+#   - multi_timeframe группа — новая, ресэмплинг 1h→4h→1d
+
+target:
+  module: atr_hit_21
+  params:
+    horizon: 12
+    TP_K: 2.0
+    SL_K: 1.0
+    atr_period: 14
+
+# Без маски: FL видит все бары — совпадает с логикой обучения модели
+mask: always_on
+
+groups:
+  - trend
+  - momentum
+  - regime
+  - returns
+  - volatility
+  - time_features
+  - swing_position
+  - multi_timeframe
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.35
+  corr_threshold: 0.92
+  mi_top_n: 40
+  perm_repeats: 5
+  perm_splits: 3
+  perm_min_samples: 500
+  final_top_n: 20
+  compute_vif: true
+  vif_filter: true
+  vif_threshold: 10.0
+  vif_min_features: 4

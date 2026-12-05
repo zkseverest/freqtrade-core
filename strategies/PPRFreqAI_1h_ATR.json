@@ -1,0 +1,9 @@
+{
+    "strategy_name": "PPRFreqAI_1h_ATR",
+    "parameters": {
+        "min_win_prob_long": 0.60,
+        "min_win_prob_short": 0.60,
+        "rr_ratio": 2.0,
+        "max_trade_hours": 28
+    }
+}

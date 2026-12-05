@@ -1,0 +1,43 @@
+name: atr_hit_21_btc_1h_ppr
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# F02 повтор с маской ppr_any
+# Таргет: T12 atr_hit_21, N=12, TP=2×ATR, SL=1×ATR (RR 2:1)
+# Маска: только PPR-бары (ppr_long | ppr_short)
+# Отличие от предыдущих прогонов: MI и permutation считаются только на PPR-барах
+
+target:
+  module: atr_hit_21
+  params:
+    horizon: 12
+    TP_K: 2.0
+    SL_K: 1.0
+    atr_period: 14
+
+mask: ppr_any   # analytics/signals/ppr_any.py → ppr_long | ppr_short
+
+groups:
+  - trend
+  - momentum
+  - regime
+  - returns
+  - volatility
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.95
+  mi_top_n: 30
+  perm_repeats: 5
+  perm_splits: 3
+  final_top_n: 15
+  compute_vif: true
+  vif_filter: true
+  vif_threshold: 10.0
+  vif_min_features: 4

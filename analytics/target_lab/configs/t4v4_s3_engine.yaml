@@ -1,0 +1,38 @@
+# Бриф MACross2h Tier4 v4 §15.2 S3 — чувствительность меток к горизонту на стенде, РАВНОМ ДВИЖКУ (`_t4v31_op_engine.py`, профиль «движок», R0 бит-в-бит в v3.1 / v3.2).
+# Новые горизонты: tp H {12, 18, 36, 48}, mae H {6, 18}, sl H {12, 24, 36, 48}; уже посчитаны в режиме движка: tp24, mae12 (v3.1 `t4v31_op_engine/`), mae36 (v3.2 `t4v32_op/`).
+# Метка головы sl — как в v1 (`_m2h_t4_gen.target_of`: slf = ma_cross_stop_survival mode sl_first, 1 = стоп раньше тейка за H). Признаки — пул 129 + метка креста и набор лаборатории
+# БЛИЖАЙШЕЙ метки (`label_fl_set`). Запуск — VPS-2, docker, env MA_CROSS_PRIMARY=10/40/ema, cwd = analytics:
+#   python -m target_lab._t4v31_op_engine --config target_lab/configs/t4v4_s3_engine.yaml --mode f3e,wfe --labels tp12
+name: t4v4_s3_engine
+data: /home/dev/trade/user-data-ai/data/binance/futures/OP_USDT_USDT-2h-futures.feather
+ma_cross_primary: 10/40/ema
+is_start: "2022-01-01"
+is_end: "2026-01-01"
+oos_ref_end: "2026-10-01"   # 2026 = январь–сентябрь
+groups: [ma_geometry, ma_geometry_ext, ma_cross_context]
+frame: {sl_mult: 3.0, tp_mult: 6.0, max_bars: 48, timeframe_minutes: 120}
+trades_glob: /bt/t4v2r_op_base_{year}.zip                  # база «чемпион» по годам (2026 = янв–сен)
+trade_years: [2023, 2024, 2025, 2026]
+out_dir: runs/target_lab/t4v4_s3
+fl_runs: runs/feature_lab
+fl_sets: [t4_op_tp24, t4_op_tp36, t4_op_mae6, t4_op_mae18, t4_op_slf18, t4_op_slf24, t4_op_slf36]
+label_fl_set: {tp12: t4_op_tp24, tp18: t4_op_tp24, tp36: t4_op_tp36, tp48: t4_op_tp36, mae6: t4_op_mae6, mae18: t4_op_mae18,
+               slf12: t4_op_slf18, slf24: t4_op_slf24, slf36: t4_op_slf36, slf48: t4_op_slf36}
+v3_f4_json: runs/target_lab/t4v3_op_feat/f4.json
+
+labels:
+  - {name: tp12, module: ma_cross_outcome, dir: native, better: high, params: {horizon: 12, mode: tp_first, sl_mult: 3.0, tp_mult: 6.0, cost_frac: 0.0012}}
+  - {name: tp18, module: ma_cross_outcome, dir: native, better: high, params: {horizon: 18, mode: tp_first, sl_mult: 3.0, tp_mult: 6.0, cost_frac: 0.0012}}
+  - {name: tp36, module: ma_cross_outcome, dir: native, better: high, params: {horizon: 36, mode: tp_first, sl_mult: 3.0, tp_mult: 6.0, cost_frac: 0.0012}}
+  - {name: tp48, module: ma_cross_outcome, dir: native, better: high, params: {horizon: 48, mode: tp_first, sl_mult: 3.0, tp_mult: 6.0, cost_frac: 0.0012}}
+  - {name: mae6, module: ma_cross_quality, dir: native, better: high, negate: true, params: {horizon: 6, mode: mae, cost_frac: 0.0012, clip: 8.0}}
+  - {name: mae18, module: ma_cross_quality, dir: native, better: high, negate: true, params: {horizon: 18, mode: mae, cost_frac: 0.0012, clip: 8.0}}
+  - {name: slf12, module: ma_cross_stop_survival, dir: native, better: low, params: {horizon: 12, mode: sl_first, sl_mult: 3.0, tp_mult: 6.0}}
+  - {name: slf24, module: ma_cross_stop_survival, dir: native, better: low, params: {horizon: 24, mode: sl_first, sl_mult: 3.0, tp_mult: 6.0}}
+  - {name: slf36, module: ma_cross_stop_survival, dir: native, better: low, params: {horizon: 36, mode: sl_first, sl_mult: 3.0, tp_mult: 6.0}}
+  - {name: slf48, module: ma_cross_stop_survival, dir: native, better: low, params: {horizon: 48, mode: sl_first, sl_mult: 3.0, tp_mult: 6.0}}
+
+r0:
+  models_dir: /m
+  engine_cfg_dir: /home/dev/trade/user-data-ai/configs/pairs/m2h
+  heads: []

@@ -1,0 +1,239 @@
+"""
+PPRFreqAI_1h_ATR_v23_dtfl — DT (двойной таргет) + перебор ≤20-фичсетов из групп Feature Lab
+===========================================================================================
+
+Множественное наследование: v23_dtfl → (DT, v22_imp) → … → v18_fi → … → v9.
+  • от DT      — двойной ортогональный таргет (set_freqai_targets/populate_entry_trend);
+                 DT-C = fwd_sharpe × abs_return (freqai.dt_second_target).
+  • от v22_imp — инкумбент-фичи impulse-25 (lean-19 + 6 импульсных) для feature_mode=incumbent.
+MRO: set_freqai_targets → DT (super() поднимается до v16 → &-fwd_sharpe);
+     feature_engineering_standard → здесь (override); populate_entry_trend → DT.
+
+Назначение: исследование «наборы по ≤20 признаков» (валидация Fable). Каждый набор =
+группа целиком ИЛИ микс из разных групп Feature Lab. Источник фич — fl_<group>.py
+(точные модули FL, скопированы в strategies/; pandas_ta есть в контейнере VPS-2).
+
+Конфиг (freqai):
+  "feature_mode": "fl_groups" | "incumbent"
+       fl_groups  — фичсет = ТОЛЬКО запрошенные группы (база подавлена, без corr-экспансии);
+       incumbent  — фичсет = impulse-25 (через v22_imp), для якоря A0.
+  "fl_groups": ["volatility","time",...]   — какие группы считать (ключ = mod.GROUP).
+  "feature_keep": ["volatility__atr_7", ...]  — трим до ≤20 (имена = {GROUP}__{col},
+       т.е. строки из selected_features.yaml FL). Пусто → все фичи запрошенных групп.
+  "dt_second_target": "abs_return"  (DT-C, фикс для перебора).
+
+Все FL-модули lookahead-safe (rolling backward; multi_timeframe — resample own df + shift1,
+правило #20/#21). Имена эмитятся как "%-{GROUP}__{col}" (совпадает с FL-трассировкой).
+"""
+from __future__ import annotations
+
+import logging
+from typing import Any, Callable, Dict
+
+import numpy as np
+import pandas as pd
+from pandas import DataFrame
+
+logger = logging.getLogger(__name__)
+
+from PPRFreqAI_1h_ATR_DT import PPRFreqAI_1h_ATR_DT
+from PPRFreqAI_1h_ATR_v22_imp import PPRFreqAI_1h_ATR_v22_imp
+
+# Точные модули Feature Lab (скопированы в strategies/). Каждый: GROUP + build(df)->DataFrame.
+import fl_volatility, fl_volume, fl_trend, fl_swing_position, fl_regime, fl_impulse
+import fl_levels, fl_time_features, fl_sequence_patterns, fl_prediction_proxy
+import fl_momentum, fl_ichimoku, fl_returns, fl_strategy_metrics, fl_multi_timeframe
+import fl_divergence, fl_smart_money
+import fl_macd_extended, fl_microstructure, fl_speed
+
+# Реестр групп: ключ = mod.GROUP (напр. time_features.py → "time"), значение = build().
+_FL_MODULES = [
+    fl_volatility, fl_volume, fl_trend, fl_swing_position, fl_regime, fl_impulse,
+    fl_levels, fl_time_features, fl_sequence_patterns, fl_prediction_proxy,
+    fl_momentum, fl_ichimoku, fl_returns, fl_strategy_metrics, fl_multi_timeframe,
+    fl_divergence, fl_smart_money, fl_macd_extended, fl_microstructure, fl_speed,
+]
+_REGISTRY: Dict[str, Callable[[DataFrame], DataFrame]] = {m.GROUP: m.build for m in _FL_MODULES}
+_SRC_COLS = ("date", "open", "high", "low", "close", "volume")
+
+
+class PPRFreqAI_1h_ATR_v23_dtfl(PPRFreqAI_1h_ATR_DT, PPRFreqAI_1h_ATR_v22_imp):
+    """DT-C + конфигурируемый ≤20-фичсет из групп Feature Lab (или инкумбент impulse-25)."""
+
+    def __init__(self, config: Dict[str, Any] = None) -> None:
+        super().__init__(config)
+        _fr = self.config.get("freqai", {})
+        self.feature_mode: str = str(_fr.get("feature_mode", "fl_groups")).lower()
+        self.fl_groups: list = list(_fr.get("fl_groups", []))
+        unknown = [g for g in self.fl_groups if g not in _REGISTRY]
+        if unknown:
+            raise ValueError(f"freqai.fl_groups: неизвестные группы {unknown}; "
+                             f"доступно: {sorted(_REGISTRY)}")
+
+    # ── expand_basic в режиме fl_groups: по умолчанию подавлен, при allow_corr_expansion=True
+    #    вызываем super() ТОЛЬКО для corr-пар (не из whitelist).
+    #    Механизм: include_timeframes=["1h"] запускает expand-петлю; для main-pair пар
+    #    super() не вызываем (иначе %-atr_pct_14 без суффикса попадёт в модель);
+    #    для corr-пар super() генерирует atr_pct_14/ema50_slope, FreqAI добавляет
+    #    суффикс _gen_PAIR_TF → выживают через feature_keep в feature_engineering_standard. ──
+    def feature_engineering_expand_basic(
+        self, dataframe: DataFrame, metadata: dict, **kwargs
+    ) -> DataFrame:
+        if self.feature_mode == "fl_groups":
+            if self.config.get("freqai", {}).get("allow_corr_expansion", False):
+                pair = metadata.get("pair", "")
+                whitelist = self.config.get("exchange", {}).get("pair_whitelist", [])
+                if pair not in whitelist:
+                    return super().feature_engineering_expand_basic(dataframe, metadata, **kwargs)
+            return dataframe  # main-pair или без corr_expansion → подавляем
+        return super().feature_engineering_expand_basic(dataframe, metadata, **kwargs)
+
+    # ── эмит FL-групп (общий для fl_groups и hybrid) ──
+    def _add_fl_groups(self, dataframe: DataFrame) -> None:
+        """Считает запрошенные FL-группы, эмитит %-{GROUP}__{col}. FL-модули ожидают
+        DatetimeIndex (time: df.index.hour) И/ИЛИ колонку date (levels/multi_timeframe) —
+        отдаём оба; эмит через .values (позиционно к RangeIndex df)."""
+        src = dataframe[[c for c in _SRC_COLS if c in dataframe.columns]].copy()
+        if "date" in src.columns:
+            src.index = pd.DatetimeIndex(src["date"])
+        for g in self.fl_groups:
+            feats = _REGISTRY[g](src.copy())
+            for col in feats.columns:
+                s = feats[col].replace([np.inf, -np.inf], np.nan).fillna(0.0)
+                dataframe[f"%-{g}__{col}"] = s.astype("float32").values
+
+    # ── фичсет ──
+    def feature_engineering_standard(
+        self, dataframe: DataFrame, metadata: dict, **kwargs
+    ) -> DataFrame:
+        # incumbent → фичи impulse-25 (v22_imp.super() цепочка)
+        if self.feature_mode == "incumbent":
+            return super().feature_engineering_standard(dataframe, metadata, **kwargs)
+
+        # hybrid → инкумбент (трим по freqai.feature_keep ВНУТРИ super) + ДОБАВЛЕННЫЕ FL-группы.
+        # FL-фичи добавляются ПОСЛЕ дропа v18_fi → переживают; трим добавки отдельным fl_keep
+        # (по наличию "__" в имени отличаем FL от инкумбент-фич sm_*/mom_atr_3). Аддитивный
+        # тест Phase 2: даёт ли T2-добавка прирост t1 без потери t0; gap покажет оверфит.
+        if self.feature_mode == "hybrid":
+            dataframe = super().feature_engineering_standard(dataframe, metadata, **kwargs)
+            if dataframe.empty:
+                return dataframe
+            self._add_fl_groups(dataframe)
+            flkeep = set(self.config.get("freqai", {}).get("fl_keep", []))
+            if flkeep:
+                drop = [c for c in dataframe.columns
+                        if c.startswith("%-") and "__" in c[2:] and c[2:] not in flkeep]
+                if drop:
+                    dataframe.drop(columns=drop, inplace=True)
+            return dataframe
+
+        # fl_groups → базовые фичи подавлены, фичсет = ТОЛЬКО запрошенные FL-группы
+        if dataframe.empty:
+            return dataframe
+        self._add_fl_groups(dataframe)
+        _fr_cfg = self.config.get("freqai", {})
+        _use_fr = _fr_cfg.get("use_funding_rate", False)
+        _use_corr = _fr_cfg.get("allow_corr_expansion", False)
+        # ── шаг 2: funding rate (per-pair, 24h rolling mean) ──
+        if _use_fr:
+            self._add_funding_rate(dataframe, metadata)
+        # ── шаг 1v2: corr-фичи BTC/ETH/SOL через прямое чтение feather ──
+        if _use_corr:
+            self._add_corr_features(dataframe, metadata)
+        _n_before = sum(1 for c in dataframe.columns if c.startswith("%-"))
+        keep = set(_fr_cfg.get("feature_keep", []))
+        if keep:
+            drop = [c for c in dataframe.columns if c.startswith("%-") and c[2:] not in keep]
+            if drop:
+                dataframe.drop(columns=drop, inplace=True)
+        _n_after = sum(1 for c in dataframe.columns if c.startswith("%-"))
+        logger.warning(
+            "v23_dtfl DBG %s: mode=%s use_fr=%s use_corr=%s | feat %d→%d | fr_col=%s corr_cols=%d",
+            metadata.get("pair"), self.feature_mode, _use_fr, _use_corr,
+            _n_before, _n_after,
+            "%-strategy_metrics__funding_mean_24" in dataframe.columns,
+            sum(1 for c in dataframe.columns if "_gen_" in c),
+        )
+        return dataframe
+
+    @staticmethod
+    def _data_dir(config: dict) -> str:
+        """Возвращает путь к директории с данными (datadir из конфига или дефолт)."""
+        import os
+        dd = config.get("datadir")
+        if dd:
+            return str(dd)
+        ud = config.get("user_data_dir", "/freqtrade/user_data")
+        return os.path.join(str(ud), "data")
+
+    def _read_pair_feather(self, pair: str, suffix: str = "futures") -> pd.DataFrame:
+        """Читает feather-файл для пары напрямую. suffix: 'futures' | 'funding_rate'."""
+        import os
+        pair_tag = pair.replace("/", "_").replace(":", "_")
+        exchange = self.config.get("exchange", {}).get("name", "binance").lower()
+        fpath = os.path.join(
+            self._data_dir(self.config), exchange, "futures",
+            f"{pair_tag}-1h-{suffix}.feather"
+        )
+        if not os.path.exists(fpath):
+            return pd.DataFrame()
+        return pd.read_feather(fpath)
+
+    def _add_funding_rate(self, dataframe: DataFrame, metadata: dict) -> None:
+        """Добавляет %-strategy_metrics__funding_mean_24 из per-pair funding rate feather.
+
+        Эталон загрузки — analytics/target_lab/targets/funding_rate_forecast.py:
+        funding обновляется каждые 8h (00/08/16 UTC), хранится в колонке `open`.
+        Приведение к 1h-сетке через UNION индексов (8h funding ∪ 1h df) + ffill —
+        переносит «последнее известное» settlement-значение на каждый бар БЕЗ
+        lookahead (ffill = past-only). Фича = rolling(24) среднее funding на 1h-сетке."""
+        fr_df = self._read_pair_feather(metadata["pair"], "funding_rate")
+        if fr_df.empty:
+            logger.warning("v23_dtfl: funding_rate feather empty for %s — data_dir=%s",
+                           metadata.get("pair"), self._data_dir(self.config))
+            return
+        fr_df = fr_df.copy()
+        fr_df["date"] = pd.to_datetime(fr_df["date"], utc=True)
+        funding = fr_df.set_index("date").sort_index()["open"]
+        # 1h-сетка из dataframe["date"]; union-ffill переносит settlement past-only
+        df_index = pd.DatetimeIndex(pd.to_datetime(dataframe["date"], utc=True))
+        union_idx = funding.index.union(df_index)
+        funding_1h = funding.reindex(union_idx).sort_index().ffill().reindex(df_index)
+        # rolling(24) на 1h-сетке = среднее funding за последние 24h (past-only)
+        fr_mean24 = funding_1h.rolling(24, min_periods=1).mean().fillna(0.0)
+        dataframe["%-strategy_metrics__funding_mean_24"] = (
+            fr_mean24.astype("float32").values
+        )
+
+    def _add_corr_features(self, dataframe: DataFrame, metadata: dict) -> None:
+        """Вычисляет atr_pct_14 + ema50_slope для corr-пар через прямое чтение feather.
+        Имена фич совпадают с FreqAI corr-суффиксом: _gen_{PAIR_NO_COLON}_1h."""
+        import talib.abstract as _ta
+        corr_pairs = (
+            self.config.get("freqai", {})
+            .get("feature_parameters", {})
+            .get("include_corr_pairlist", [])
+        )
+        eps = 1e-10
+        for pair in corr_pairs:
+            cdf = self._read_pair_feather(pair, "futures")
+            if cdf.empty:
+                continue
+            pair_tag = pair.replace(":", "")  # BTC/USDT:USDT → BTC/USDTUSDT
+            c = cdf["close"]
+            atr = _ta.ATR(cdf, timeperiod=14)
+            atr_pct = (atr / (c + eps)).clip(0.0, 0.1)
+            ema50 = _ta.EMA(cdf, timeperiod=50)
+            ema50_slope = ((ema50 - ema50.shift(20)) / (ema50 + eps)).clip(-0.05, 0.05)
+            merged_atr = dataframe[["date"]].merge(
+                cdf[["date"]].assign(v=atr_pct.values), on="date", how="left"
+            )
+            merged_ema = dataframe[["date"]].merge(
+                cdf[["date"]].assign(v=ema50_slope.values), on="date", how="left"
+            )
+            dataframe[f"%-atr_pct_14_gen_{pair_tag}_1h"] = (
+                merged_atr["v"].fillna(0.0).astype("float32").values
+            )
+            dataframe[f"%-ema50_slope_gen_{pair_tag}_1h"] = (
+                merged_ema["v"].fillna(0.0).astype("float32").values
+            )

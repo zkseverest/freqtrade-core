@@ -1,0 +1,19 @@
+name: ema_distance_btc_1h
+userdata_dir: /home/dev/trade/user_data
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+target_module: ema_distance
+variants:
+  - name: ema20_8h
+    target_params: {ema_period: 20, horizon: 8}
+  - name: ema20_16h
+    target_params: {ema_period: 20, horizon: 16}
+  - name: ema50_8h
+    target_params: {ema_period: 50, horizon: 8}
+  - name: ema50_16h
+    target_params: {ema_period: 50, horizon: 16}

@@ -1,0 +1,23 @@
+# Бриф MACross2h Tier4 v2 §11.3 (блок L, скрин L0) — штатный target_lab.cli: распределение метки на маске креста OP 2h
+# (EMA 10/40, env MA_CROSS_PRIMARY=10/40/ema) и IC reference-фичи модуля. Oracle / Tradability / Stability для меток без
+# знака сделки смысла не имеют (cli трактует метку как сигнал лонга; 2h нет в periods_per_year → 24·365).
+# Предсказуемость моделью, годы, якоря и связь с R сделок — t4v2_op_l0_screen.yaml (_t4v2_op_l0_screen.py).
+# ⚠️ Модуль price_trajectory не знает стороны креста (знак = лонг). По направлению креста — только в
+# _t4v2_op_l0_screen.py (dir: signed, метка × d).
+name: t4v2_op_traj
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: OP/USDT:USDT
+timeframe: 2h
+candle_type: futures
+timerange: 20230101-20260101
+fee: 0.0006
+mask: ma_cross_any
+target_module: price_trajectory
+variants:
+  - {name: traj_h12, target_params: {horizon: 48, mode: h12, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}
+  - {name: traj_h24, target_params: {horizon: 48, mode: h24, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}
+  - {name: traj_h36, target_params: {horizon: 48, mode: h36, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}
+  - {name: traj_h48, target_params: {horizon: 48, mode: h48, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}
+  - {name: traj_slope, target_params: {horizon: 48, mode: slope, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}
+  - {name: traj_mono, target_params: {horizon: 48, mode: mono, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}

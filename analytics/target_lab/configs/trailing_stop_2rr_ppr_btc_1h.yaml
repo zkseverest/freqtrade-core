@@ -1,0 +1,25 @@
+name: trailing_stop_2rr_ppr_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+fee: 0.0005
+
+# T14: Trailing Stop (chandelier ATR) + TP=2RR — реализованный R-multiple
+# Гипотеза пользователя: трейлинг-стоп на 3/6/12/24ч с выходом по TP=2RR от паттерна PPR
+# Маска ppr_any — оцениваем таргет только на барах активного PPR-паттерна (как требует workflow:
+# Target Lab mask: <pattern> → Feature Lab mask: <pattern> → стратегия from analytics.signals.<pattern>)
+target_module: trailing_stop_2rr
+mask: ppr_any
+
+variants:
+  - name: long_k1_h12
+    target_params: {horizon: 12, direction: long, trail_k: 1.0, tp_rr: 2.0, atr_period: 14}
+  - name: long_k1_h24
+    target_params: {horizon: 24, direction: long, trail_k: 1.0, tp_rr: 2.0, atr_period: 14}
+  - name: short_k1_h12
+    target_params: {horizon: 12, direction: short, trail_k: 1.0, tp_rr: 2.0, atr_period: 14}
+  - name: short_k1_h24
+    target_params: {horizon: 24, direction: short, trail_k: 1.0, tp_rr: 2.0, atr_period: 14}

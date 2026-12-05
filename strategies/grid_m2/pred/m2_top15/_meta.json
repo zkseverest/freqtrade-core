@@ -1,0 +1,85 @@
+{
+ "id": "m2_top15",
+ "src": [
+  "m1_A_mae_s42:mae_13,maes_13",
+  "m1_A_hold_s42:hold_13,holds_13",
+  "m1_A_eo_s42:ext_12",
+  "m1_E7_ext_s42:ext_3"
+ ],
+ "pairs": 36,
+ "do_predict_mismatch": [],
+ "ref_common_maxdiff_nanmismatch": {
+  "ref_mae": [
+   0.0,
+   0
+  ],
+  "ref_volrank": [
+   0.0,
+   0
+  ],
+  "ref_hold": [
+   0.0,
+   0
+  ],
+  "ref_holds": [
+   0.0,
+   0
+  ],
+  "ref_ext_6": [
+   0.0,
+   0
+  ],
+  "ref_ext_12": [
+   0.0,
+   0
+  ],
+  "ref_rg_g": [
+   0.0,
+   0
+  ],
+  "ref_dg_g": [
+   0.0,
+   0
+  ],
+  "ref_rg_k1": [
+   0.0,
+   0
+  ],
+  "ref_dg_k1": [
+   0.0,
+   0
+  ],
+  "ref_rg_k3": [
+   0.0,
+   0
+  ],
+  "ref_dg_k3": [
+   0.0,
+   0
+  ],
+  "ref_rg_gw": [
+   0.0,
+   0
+  ],
+  "ref_dg_gw": [
+   0.0,
+   0
+  ],
+  "ref_rg_gn": [
+   0.0,
+   0
+  ],
+  "ref_dg_gn": [
+   0.0,
+   0
+  ],
+  "ref_rg_k6": [
+   0.0,
+   0
+  ],
+  "ref_dg_k6": [
+   0.0,
+   0
+  ]
+ }
+}

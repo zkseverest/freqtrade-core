@@ -1,0 +1,36 @@
+name: sm_fwdsharpe_h24_btc
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+
+# F02: Изолированный тест группы smart_money
+# Таргет: T13 forward_sharpe h=24
+# Маска: always_on (нет паттерн-фильтра — оцениваем универсальность сигналов SMC)
+# Цель: выяснить какие из 35 SMC-признаков несут информацию о будущем Шарпе на 24h
+
+target:
+  module: forward_sharpe
+  params:
+    horizon: 24
+
+mask: always_on
+
+groups:
+  - smart_money
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.92
+  mi_top_n: 25
+  perm_repeats: 5
+  perm_splits: 3
+  final_top_n: 12
+  compute_vif: true
+  vif_filter: true
+  vif_threshold: 10.0
+  vif_min_features: 4

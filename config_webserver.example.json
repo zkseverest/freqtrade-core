@@ -1,0 +1,196 @@
+{
+  "bot_name": "FreqAI-Backtest-Webserver",
+  "max_open_trades": 1,
+  "stake_currency": "USDT",
+  "stake_amount": 1000,
+  "tradable_balance_ratio": 0.99,
+  "dry_run": true,
+  "dry_run_wallet": 10000,
+  "stoploss": -0.05,
+  "timeframe": "1h",
+  "trading_mode": "futures",
+  "margin_mode": "isolated",
+  "exchange": {
+    "name": "binance",
+    "key": "",
+    "secret": "",
+    "pair_whitelist": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT",
+      "BNB/USDT:USDT",
+      "SOL/USDT:USDT",
+      "XRP/USDT:USDT",
+      "DOGE/USDT:USDT",
+      "ADA/USDT:USDT",
+      "AVAX/USDT:USDT",
+      "DOT/USDT:USDT",
+      "LINK/USDT:USDT",
+      "LTC/USDT:USDT",
+      "BCH/USDT:USDT",
+      "NEAR/USDT:USDT",
+      "UNI/USDT:USDT",
+      "ATOM/USDT:USDT",
+      "OP/USDT:USDT",
+      "AAVE/USDT:USDT",
+      "1000SHIB/USDT:USDT",
+      "IOTA/USDT:USDT",
+      "ZEC/USDT:USDT",
+      "FIL/USDT:USDT",
+      "QTUM/USDT:USDT",
+      "SUSHI/USDT:USDT",
+      "HBAR/USDT:USDT",
+      "1INCH/USDT:USDT",
+      "EGLD/USDT:USDT",
+      "BAND/USDT:USDT",
+      "XMR/USDT:USDT",
+      "ARPA/USDT:USDT",
+      "DASH/USDT:USDT",
+      "ENJ/USDT:USDT",
+      "TRX/USDT:USDT",
+      "XLM/USDT:USDT"
+    ],
+    "pair_blacklist": []
+  },
+  "pairlists": [
+    {
+      "method": "StaticPairList"
+    }
+  ],
+  "order_types": {
+    "entry": "limit",
+    "exit": "limit",
+    "emergency_exit": "market",
+    "stoploss": "market",
+    "stoploss_on_exchange": false
+  },
+  "entry_pricing": {
+    "price_side": "other",
+    "use_order_book": true,
+    "order_book_top": 1
+  },
+  "exit_pricing": {
+    "price_side": "other",
+    "use_order_book": true,
+    "order_book_top": 1
+  },
+  "freqai": {
+    "enabled": true,
+    "purge_old_models": 2,
+    "freqaimodel": "XGBoostRegressorMultiTarget",
+    "identifier": "viewer",
+    "train_period_days": 45,
+    "backtest_period_days": 7,
+    "live_retrain_hours": 24,
+    "expiration_hours": 48,
+    "feature_parameters": {
+      "include_timeframes": [
+        "4h",
+        "1d"
+      ],
+      "indicator_periods_candles": [
+        10,
+        20
+      ],
+      "include_corr_pairlist": [],
+      "label_period_candles": 24,
+      "include_shifted_candles": 1,
+      "DI_threshold": 1,
+      "use_SVM_to_remove_outliers": false,
+      "weight_factor": 0.9
+    },
+    "data_split_parameters": {
+      "test_size": 0.1,
+      "shuffle": false
+    },
+    "model_training_parameters": {
+      "n_estimators": 200,
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "n_jobs": -1,
+      "verbose": -1
+    }
+  },
+  "initial_state": "stopped",
+  "internals": {
+    "process_throttle_secs": 5
+  },
+  "api_server": {
+    "enabled": true,
+    "listen_ip_address": "0.0.0.0",
+    "listen_port": 8080,
+    "verbosity": "error",
+    "enable_openapi": false,
+    "jwt_secret_key": "<REDACTED>",
+    "ws_token": "<REDACTED>",
+    "CORS_origins": [
+      "https://freq.ksz332.xyz",
+      "https://freqtest.ksz332.xyz",
+      "https://freq.kos2ai.ru",
+      "https://freqtest.kos2ai.ru",
+      "http://freq.ksz332.xyz",
+      "http://freqtest.ksz332.xyz",
+      "http://freq.kos2ai.ru",
+      "http://freqtest.kos2ai.ru",
+      "http://localhost:8090",
+      "http://localhost:8091"
+    ],
+    "username": "freqtrader",
+    "password": "<REDACTED>"
+  },
+  "strategy": "PPRFreqAI_1h_ATR_v23_dtfl",
+  "strategy_path": "/freqtrade/user_data/strategies",
+  "freqaimodel": "XGBoostRegressorMultiTarget",
+  "macross_pairs": {
+    "XLM/USDT:USDT": {
+      "short": 5,
+      "long": 20,
+      "kind": "ema"
+    },
+    "XRP/USDT:USDT": {
+      "short": 10,
+      "long": 50,
+      "kind": "ema"
+    },
+    "OP/USDT:USDT": {
+      "short": 5,
+      "long": 20,
+      "kind": "ema"
+    },
+    "ETH/USDT:USDT": {
+      "short": 10,
+      "long": 50,
+      "kind": "ema"
+    },
+    "AVAX/USDT:USDT": {
+      "short": 5,
+      "long": 20,
+      "kind": "ema"
+    },
+    "ATOM/USDT:USDT": {
+      "short": 10,
+      "long": 50,
+      "kind": "ema"
+    },
+    "DOGE/USDT:USDT": {
+      "short": 10,
+      "long": 50,
+      "kind": "ema"
+    },
+    "BAND/USDT:USDT": {
+      "short": 10,
+      "long": 50,
+      "kind": "ema"
+    },
+    "FIL/USDT:USDT": {
+      "short": 10,
+      "long": 50,
+      "kind": "ema"
+    },
+    "1INCH/USDT:USDT": {
+      "short": 20,
+      "long": 100,
+      "kind": "ema"
+    }
+  },
+  "dataformat_ohlcv": "feather"
+}

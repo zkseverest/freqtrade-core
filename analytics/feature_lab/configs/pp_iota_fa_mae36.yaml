@@ -1,0 +1,33 @@
+name: pp_iota_fa_mae36
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: IOTA/USDT:USDT
+timeframe: 2h
+candle_type: futures
+timerange: 20220101-20260101
+target:
+  module: ma_cross_quality
+  params:
+    horizon: 36
+    mode: mae
+    cost_frac: 0.0012
+    clip: 8.0
+    short: 5
+    long: 20
+    kind: sma
+mask: ma_cross_any
+groups:
+- ma_geometry
+- ma_geometry_ext
+- ma_cross_context
+use_reduced: false
+selection:
+  max_nan_ratio: 0.35
+  corr_threshold: 0.9
+  mi_top_n: 60
+  perm_repeats: 5
+  perm_splits: 3
+  perm_min_samples: 150
+  final_top_n: 14
+  vif_filter: true
+  vif_threshold: 10.0

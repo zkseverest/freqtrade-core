@@ -1,0 +1,17 @@
+name: bb_width_change_short_btc_1h
+userdata_dir: /home/dev/trade/user_data
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+target_module: bb_width_change
+variants:
+  - name: bb20_4h
+    target_params: {bb_period: 20, bb_std: 2.0, horizon: 4}
+  - name: bb20_6h
+    target_params: {bb_period: 20, bb_std: 2.0, horizon: 6}
+  - name: bb20_3h
+    target_params: {bb_period: 20, bb_std: 2.0, horizon: 3}

@@ -1,0 +1,55 @@
+name: eth_A_fwdsharpe_h12
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# ETH-специфичные источники: спот-объём + ордерфлоу (perp+spot)
+spot_userdata_dir: /home/dev/trade/user_data
+orderflow_dir: /home/dev/trade/user-data-ai/data/binance/orderflow
+orderflow_market: um
+
+target:
+  module: forward_sharpe
+  params:
+    horizon: 12          # целевой горизонт трейда 8-12h
+
+mask: always_on          # direction-соло: вход по ML-порогу, без паттерна
+
+groups:
+  - momentum
+  - trend
+  - volatility
+  - volume
+  - returns
+  - regime
+  - microstructure
+  - macd_extended
+  - swing_position
+  - strategy_metrics
+  - impulse
+  - time_features
+  - sequence_patterns
+  - speed
+  - levels
+  - prediction_proxy
+  - ichimoku
+  - smart_money
+  - divergence
+  - multi_timeframe
+  - derivatives
+  - orderflow
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.35
+  corr_threshold: 0.95
+  mi_top_n: 40
+  perm_repeats: 5
+  perm_splits: 3
+  final_top_n: 20
+  vif_filter: true
+  vif_threshold: 10.0

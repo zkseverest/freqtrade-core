@@ -1,0 +1,25 @@
+name: price_trajectory_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+fee: 0.0005
+
+# T21: Price Trajectory 12-24-36-48 — форма траектории на равномерных длинных горизонтах
+target_module: price_trajectory
+
+variants:
+  - name: slope
+    target_params: {mode: slope}
+  - name: mono
+    target_params: {mode: mono}
+  - name: h12
+    target_params: {mode: h12}
+  - name: h24
+    target_params: {mode: h24}
+  - name: h36
+    target_params: {mode: h36}
+  - name: h48
+    target_params: {mode: h48}

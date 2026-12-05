@@ -1,0 +1,36 @@
+# Матрица M3a, ступень F4 — базовая геометрия средних (51 признак группы ma_geometry).
+# Вопрос ступени: достаточно ли одной геометрии средних, чтобы отличить рабочий крест от ложного.
+# Ступени F1–F3 (8/18/30 признаков) собираются подмножествами этого набора — см. §5 журнала.
+#
+# ⚠️ Окно отбора = ТОЛЬКО IS (2023-01 → 2026-01), 3 года. Урок ZEC Z-14: окно отбора 2024–2025
+# давало 22.5% переноса знака при 50% случайных (−4.9σ антиселекция), окно 2023–2025 → 46.7%.
+# OOS 2026-01+ в отборе признаков не участвует ни при каких условиях.
+name: ma_cross_eth_4h_geom
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 4h
+candle_type: futures
+timerange: 20230101-20260101
+
+target:
+  module: ma_cross_outcome
+  params: {horizon: 24, sl_mult: 1.5, tp_mult: 3.0}
+
+mask: ma_cross_any
+mask_diagnostic: dual             # отбраковка адверсарных фич — обязательно для паттерн-линий
+
+groups:
+  - ma_geometry
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.35
+  corr_threshold: 0.90            # геометрия средних коллинеарна по построению
+  mi_top_n: 40
+  perm_repeats: 5
+  perm_splits: 3
+  final_top_n: 18                 # бюджет ступени F2
+  vif_filter: true
+  vif_threshold: 10.0

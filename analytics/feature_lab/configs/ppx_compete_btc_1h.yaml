@@ -1,0 +1,42 @@
+name: ppx_compete_btc
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# Тот же таргет atr_hit_21
+target:
+  module: atr_hit_21
+  params:
+    horizon: 12
+    TP_K: 2.0
+    SL_K: 1.0
+    atr_period: 14
+
+mask: ppr_any
+mask_diagnostic: dual
+
+# КОНКУРЕНТНЫЙ ТЕСТ: prediction_proxy против прямых конкурентов.
+# Если ppx ловит "волатильность/смену режима" — выживет ли он рядом
+# с volatility и regime, которые ловят это НАПРЯМУЮ?
+# Признак ценен только если добавляет ОРТОГОНАЛЬНУЮ информацию.
+groups:
+  - prediction_proxy
+  - volatility
+  - regime
+  - returns
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.90
+  mi_top_n: 40
+  perm_repeats: 5
+  perm_splits: 3
+  final_top_n: 15
+  vif_filter: true
+  vif_threshold: 10.0
+  compute_vif: true

@@ -1,0 +1,51 @@
+name: fl_stage1_no_mask_btc_1h
+userdata_dir: /root/freqtrade-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# Stage 1: широкий отбор без mask.
+# Цель — построить пул кандидатов "универсальной силы" для последующего сравнения со Stage 2 (mask=ppr_any).
+# Lookahead-fix shift(1) в multi_timeframe.py разблокировал доверие к этому прогону.
+target:
+  module: atr_hit_21
+  params:
+    horizon: 12
+    TP_K: 2.0
+    SL_K: 1.0
+    atr_period: 14
+
+# Все 16 групп (включая divergence: RSI/MACD дивергенции до 24h)
+groups:
+  - momentum
+  - trend
+  - volatility
+  - volume
+  - time_features
+  - microstructure
+  - regime
+  - returns
+  - multi_timeframe
+  - swing_position
+  - ichimoku
+  - macd_extended
+  - divergence
+  - sequence_patterns
+  - inter_pair_indices
+  # derivatives — отключено, требует funding/OI в df
+
+use_reduced: true
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.95
+  mi_top_n: 100              # широкий пул кандидатов
+  perm_repeats: 5
+  perm_splits: 3
+  final_top_n: 50            # большой финал для Stage 2 сравнения
+  vif_filter: true
+  vif_threshold: 10.0
+  vif_min_features: 8
+  compute_vif: true

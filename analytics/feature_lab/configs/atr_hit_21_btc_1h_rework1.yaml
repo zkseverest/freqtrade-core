@@ -1,0 +1,39 @@
+name: atr_hit_21_btc_rw1
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# REWORK 1 от F02 (20260520_103838)
+# Проблема: top_perm=0.00431 < 0.005 при use_reduced=true
+# Фикс: use_reduced=false — сырые фичи, XGBoost ищет нелинейности без PCA-сжатия
+# Исключены: microstructure (perm<0), volume (perm<0), time_features (perm≈0 standalone)
+# Оставлены: trend, momentum, regime, returns, volatility — все показали perm>0
+
+target:
+  module: atr_hit_21
+  params:
+    horizon: 12
+    TP_K: 2.0
+    SL_K: 1.0
+    atr_period: 14
+
+groups:
+  - trend
+  - momentum
+  - regime
+  - returns
+  - volatility
+
+use_reduced: false   # сырые фичи — без PCA/aggregation
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.95
+  mi_top_n: 30
+  perm_repeats: 3
+  perm_splits: 2
+  final_top_n: 15
+  compute_vif: true

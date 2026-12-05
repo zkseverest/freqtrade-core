@@ -1,0 +1,20 @@
+# T31 fwd_cvar (Expected Shortfall будущего окна / ATR) — ETH 1h. БЕЗНАКОВЫЙ риск-класс:
+# применение — сайзинг/стоп/carry-запрет, НЕ направление. Вопрос: несёт ли хвост сверх
+# дисперсии (atr_ratio)? Смоук: vs vol_percentile_200 −0.33. Создан 2026-07-06. Гейт — screen_v2.
+name: fwd_cvar_eth_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260630
+fee: 0.0005
+
+target_module: fwd_cvar
+variants:
+  - name: h24_a20               # дефолт: худшие 20% из 24 баров (k=5)
+    target_params: {horizon: 24, alpha: 0.2, atr_period: 14}
+  - name: h24_a10               # глубже хвост (k=3) — шумнее, но «хвостатее»
+    target_params: {horizon: 24, alpha: 0.1, atr_period: 14}
+  - name: h48_a10
+    target_params: {horizon: 48, alpha: 0.1, atr_period: 14}

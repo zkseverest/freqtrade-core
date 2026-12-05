@@ -1,0 +1,20 @@
+name: fwd_sharpe_joint_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+# T13 (joint): Forward Sharpe на двух горизонтах как СОВМЕСТНЫЙ multi-target.
+# В стратегии: signal = (pred_h12 > t1) & (pred_h24 > t2) — AND двух горизонтов.
+# Здесь каждый горизонт оценивается отдельно; кросс-горизонтный анализ
+# (корреляция h12↔h24, эффект AND-фильтра) — в analyze_joint_sharpe.py
+target_module: forward_sharpe
+
+variants:
+  - name: h12
+    target_params: {horizon: 12}
+  - name: h24
+    target_params: {horizon: 24}

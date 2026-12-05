@@ -1,0 +1,37 @@
+name: exdT1_is
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# Пакет F Этап 2 (exd = extrema24 × atr_ratio24): отбор фич для dual-combo.
+# Пул = 9 групп, устойчивых на обеих головах в Этапе 1 (журнал ETH_Solo, Пакет F).
+target:
+  module: atr_ratio
+  params:
+    atr_period: 14
+    horizon: 24
+
+groups:
+  - momentum
+  - returns
+  - impulse
+  - levels
+  - swing_position
+  - volatility
+  - volume
+  - multi_timeframe
+  - time_features
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.90
+  mi_top_n: 30
+  perm_repeats: 3
+  perm_splits: 2
+  final_top_n: 25
+  compute_vif: true

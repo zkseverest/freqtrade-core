@@ -1,0 +1,51 @@
+# Бриф MACross2h Tier4 v2 §11.3, блок L — скрин L0 меток-кандидатов на крестах каркаса OP 2h (EMA 10/40,
+# стоп 3 ATR, тейк 6 ATR, барьер 48 баров). Стенд — `target_lab/_t4v2_op_l0_screen.py` (обёртка над
+# `_macross_eventlab`: walk-forward + shuffle-пол + якоря + годы + связь с R сделок базы).
+# Запуск — VPS-2, docker, env MA_CROSS_PRIMARY=10/40/ema, cwd = analytics:
+#   python -m target_lab._t4v2_op_l0_screen --config target_lab/configs/t4v2_op_l0_screen.yaml --regime events
+#   python -m target_lab._t4v2_op_l0_screen --config target_lab/configs/t4v2_op_l0_screen.yaml --regime allbars
+#   python -m target_lab._t4v2_op_l0_screen --config target_lab/configs/t4v2_op_l0_screen.yaml --summary
+name: t4v2_op_l0_screen
+data: /home/dev/trade/user-data-ai/data/binance/futures/OP_USDT_USDT-2h-futures.feather
+ma_cross_primary: 10/40/ema
+is_start: "2022-01-01"      # первый тест — 2023-01-01 (данные OP 2h с 2022-06-01: train первого фолда ≈ 7 мес.)
+is_end: "2026-01-01"        # пул и вердикт — IS 2023–2025
+oos_ref_end: "2026-10-01"   # 2026 январь–сентябрь — справочная строка, в пул и вердикт не входит
+groups: [ma_geometry, ma_geometry_ext, ma_cross_context]   # те же группы, что в FL t4_op_*.yaml
+frame: {sl_mult: 3.0, tp_mult: 6.0, max_bars: 48, timeframe_minutes: 120}
+trades_glob: /bt/t4v2r_op_base_{year}.zip                  # /root/freqtrade-ai/backtest_results/m2h/m2h (ro)
+trade_years: [2023, 2024, 2025, 2026]
+out_dir: runs/target_lab/t4v2_op_l0
+
+# dir: native — модуль уже считает по кресту (вне креста 0.0); signed — d × метка; dir_param — long/short по
+# стороне креста; none — метка без стороны. better — какой хвост «хороший» (для оракула q25).
+labels:
+  # ── продолжение режима / качество траектории (есть в движке: macross.target) ──
+  - {name: rp24, module: ma_cross_path, dir: native, better: high, params: {horizon: 24, mode: regime_persist}}
+  - {name: rp48, module: ma_cross_path, dir: native, better: high, params: {horizon: 48, mode: regime_persist}}
+  - {name: fe24, module: ma_cross_path, dir: native, better: high, params: {horizon: 24, mode: fwd_eff}}
+  - {name: fe48, module: ma_cross_path, dir: native, better: high, params: {horizon: 48, mode: fwd_eff}}
+  # ── качество хода MFE − λ·MAE (в движке как метки нет; есть quality_mfe / quality_mae по отдельности) ──
+  - {name: q05_h24, module: ma_cross_quality, dir: native, better: high, params: {horizon: 24, lam: 0.5, mode: quality}}
+  - {name: q10_h24, module: ma_cross_quality, dir: native, better: high, params: {horizon: 24, lam: 1.0, mode: quality}}
+  - {name: q20_h24, module: ma_cross_quality, dir: native, better: high, params: {horizon: 24, lam: 2.0, mode: quality}}
+  # ── запас до стопа (в движке: macross.target = stopsurv) ──
+  - {name: ssm_sl3_h24, module: ma_cross_stop_survival, dir: native, better: high, params: {horizon: 24, sl_mult: 3.0, mode: margin}}
+  # ── траектория цены по направлению креста (в движке нет) ──
+  - {name: traj_h12, module: price_trajectory, dir: signed, better: high, params: {horizon: 48, mode: h12, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}
+  - {name: traj_h24, module: price_trajectory, dir: signed, better: high, params: {horizon: 48, mode: h24, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}
+  - {name: traj_h36, module: price_trajectory, dir: signed, better: high, params: {horizon: 48, mode: h36, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}
+  - {name: traj_h48, module: price_trajectory, dir: signed, better: high, params: {horizon: 48, mode: h48, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}
+  - {name: traj_slope, module: price_trajectory, dir: signed, better: high, params: {horizon: 48, mode: slope, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}
+  - {name: traj_mono, module: price_trajectory, dir: signed, better: high, params: {horizon: 48, mode: mono, normalize: true, clip_atr: 8.0, points: [12, 24, 36, 48]}}
+  - {name: tscan_8_48, module: trend_scanning, dir: signed, better: high, params: {horizon: 48, hmin: 8, step: 8}}
+  # ── пила вперёд (без стороны; в движке нет) ──
+  - {name: chop24, module: future_chop, dir: none, better: low, params: {horizon: 24, mode: raw}}
+  - {name: chop48, module: future_chop, dir: none, better: low, params: {horizon: 48, mode: raw}}
+  # ── время до тейка каркаса 6 ATR, экскурсии по стороне креста (в движке нет; mae — блок M, не дублируется) ──
+  - {name: ttp_k6_h48, module: time_to_tp, dir: dir_param, better: low, params: {horizon: 48, TP_K: 6.0}}
+  - {name: mfe24, module: excursion_atr, dir: dir_param, better: high, params: {horizon: 24, mode: mfe}}
+  - {name: ratio24, module: excursion_atr, dir: dir_param, better: high, params: {horizon: 24, mode: ratio}}
+  # ── опорные метки движка (для сравнения в том же стенде) ──
+  - {name: ref_tp24, module: ma_cross_outcome, dir: native, better: high, params: {horizon: 24, mode: tp_first, sl_mult: 3.0, tp_mult: 6.0}}
+  - {name: ref_opct48, module: ma_cross_outcome, dir: native, better: high, post: pct, params: {horizon: 48, mode: r, sl_mult: 3.0, tp_mult: 6.0}}

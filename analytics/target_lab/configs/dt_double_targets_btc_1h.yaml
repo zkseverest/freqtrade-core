@@ -1,0 +1,80 @@
+name: dt_double_targets_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+fee: 0.0005
+
+# ════════════════════════════════════════════════════════════════════════════
+# РЕГИСТРАЦИЯ: DOUBLE TARGETS (ортогональные пары) для PPRFreqAI_1h_ATR_DT
+# ════════════════════════════════════════════════════════════════════════════
+# Это РЕГИСТРАЦИЯ конструкции, не одиночный CLI-ран. Каждая половина пары —
+# существующий target_module (см. ниже), оценивается ОТДЕЛЬНО своим configs/*.yaml.
+# Кросс-анализ ортогональности (Spearman, AND-фильтр): analyze_orthogonal_targets.py.
+# JOINT oracle (один Sharpe на пару) Target Lab CLI НЕ считает — joint-эффект
+# измеряется только через обучение модели (FreqAI backtest стратегии DT).
+#
+# Принцип: T1 кодирует НАПРАВЛЕНИЕ/КАЧЕСТВО хода, T2 — ОРТОГОНАЛЬНЫЙ механизм
+# (режим волатильности / магнитуду / риск разворота). Multi-target XGBoost учит оба
+# на общем пуле фич; ортогональность ⇒ непересекающаяся информация.
+#
+# Эмпирика BTC 1h 2025 (analyze_orthogonal_targets.py), ГОРИЗОНТ ТАРГЕТА = 24:
+#   fwd_sharpe ↔ abs_return_h24 = +0.007  строго ортогональны ✅ (направление ⊥ магнитуда)
+#   fwd_sharpe ↔ bb_width_h24   = −0.044  строго ортогональны ✅
+#   fwd_sharpe ↔ atr_ratio_h24  = −0.083  строго ортогональны ✅
+#   fwd_sharpe ↔ extrema_o12    = −0.32   слабо анти-корр (разный механизм)
+#   abs_return ↔ atr_ratio      = +0.36   НЕ пара (обе про vol) ⚠️ не комбинировать
+# ════════════════════════════════════════════════════════════════════════════
+
+double_targets:
+
+  - id: DT-A
+    label: "Направление × Расширение волатильности"
+    recommended: true
+    target_1: {module: forward_sharpe, params: {horizon: 24}}
+    target_2: {module: atr_ratio,      params: {atr_period: 14, horizon: 24}}
+    orthogonality_spearman: -0.083       # h24, строго ортогональны ✅
+    strategy_dt_second_target: atr_ratio
+    entry_rule: "ppr + знак(fwd_sharpe) направление; ИНВЕРСИЯ — гейт СЖАТИЯ atr_ratio < dt_max_vol_expand(≈−0.05)"
+    component_configs: [forward_sharpe_h24_btc_1h.yaml, atr_ratio_btc_1h.yaml]
+    verdict: "✅ ЗАВЕРШЕНО 2026-06 — atr_ratio IC≈0.51; прямой гейт расширения вреден, ИНВЕРСИЯ (сжатие) даёт DD÷2.6, Calmar ×2.1 (~18→~39), σ_run-устойчиво. Сильнее DT-C. Журнал PPRFreqAI_1h_ATR_DT_A.md"
+
+  - id: DT-C
+    label: "Направление × Магнитуда (ES-совместим)"
+    recommended: true
+    target_1: {module: forward_sharpe, params: {horizon: 24}}
+    target_2: {module: abs_return,     params: {horizon: 24, atr_period: 14}}
+    orthogonality_spearman: 0.007        # строго ортогональны ✅ (звезда — direction⊥magnitude)
+    strategy_dt_second_target: abs_return
+    entry_rule: "ppr + знак(fwd_sharpe) направление И abs_return > dt_min_abs_return"
+    note: "abs_return всегда >0 ⇒ Early Stopping НЕ обнуляет модель (fwd_sharpe обнуляет, см. журнал v19)"
+    component_configs: [forward_sharpe_h24_btc_1h.yaml, abs_return_btc_1h.yaml]
+    verdict: "✅ ЗАВЕРШЕНО 2026-06 — abs_return предсказуем (IC 0.14), но БЕЗНАКОВЫЙ → entry-гейт бесполезен; двойной таргет НЕ улучшил деньги vs sharpe-only (Calmar 18.3 vs 19.5). Журнал PPRFreqAI_1h_ATR_DT.md"
+
+  - id: DT-D
+    label: "Направление × BB-breakout (squeeze→expansion)"
+    recommended: false
+    target_1: {module: forward_sharpe,   params: {horizon: 24}}
+    target_2: {module: bb_width_change,  params: {bb_period: 20, bb_std: 2.0, horizon: 24}}
+    orthogonality_spearman: -0.044       # h24, строго ортогональны ✅
+    strategy_dt_second_target: bb_width
+    entry_rule: "ppr + знак(fwd_sharpe) направление; ИНВЕРСИЯ — гейт СЖАТИЯ bb_width < dt_max_vol_expand (как DT-A)"
+    component_configs: [forward_sharpe_h24_btc_1h.yaml, bb_width_change_btc_1h.yaml]
+    verdict: "✅ ЗАВЕРШЕНО 2026-06-13 — ИЗБЫТОЧЕН (редундантен с DT-A). bb_width IC base 0.295 (с vol-группой 0.63, но это тривиальная mean-reversion от bb_width_20). Работает как DT-A через инверсию (гейт сжатия): Calmar 18→30–38, DD до 0.6–1.3%. НО corr(bb_width-pred, atr_ratio-pred)=0.737 ⇒ та же информация; НЕ бьёт DT-A (пик ~34 vs ~39, σ_run не робастен 2/4 сида ниже voff, робастно лишь DD÷~2). Не-vol сигнала нет (momentum +0.007). PPR несущий (no-PPR Calmar→1.0). DT-A остаётся выбором. Журнал PPRFreqAI_1h_ATR_DT_D.md"
+
+  - id: DT-B
+    label: "Направление × Риск разворота (exhaustion-guard / reversal-seek)"
+    recommended: false  # ✅ завершено: работает (seek), но слабее DT-A
+    target_1: {module: forward_sharpe,    params: {horizon: 24}}
+    target_2: {module: extrema_smoothed,  params: {order: 12}}
+    orthogonality_spearman: -0.32         # слабо анти-корр (НЕ строго ортогон.)
+    strategy_dt_second_target: extrema
+    entry_rule: "ppr + знак(fwd_sharpe) направление; ДВА режима: (G) exhaustion-guard — блок long при extrema>+thr / short при extrema<−thr; (S) reversal-seek ИНВЕРСИЯ — вход ТОЛЬКО у экстремума (PPR разворотный → вероятный победитель, аналог инверсии DT-A)"
+    note: "extrema HORIZON_TYPE=extrema ⇒ одиночный oracle через batch_run_extrema.py, не generic CLI. Первый ЗНАКОВЫЙ непрерывный T2 (не псевдо-классификатор — first-hit отклонены)"
+    component_configs: [forward_sharpe_h24_btc_1h.yaml]   # extrema — через batch_run_extrema.py
+    verdict: "✅ ЗАВЕРШЕНО 2026-06-13 — работает через reversal-SEEK (инверсия), гипотеза S>G подтверждена (PPR разворотный), но СЛАБЕЕ DT-A. extrema IC t1=0.47 (сид-стабилен, t0 не задет). Guard НЕ платит; seek s080 dt_min_extrema=0.10: σ_run DD÷1.45 робастно (3.5%→2.41%), Calmar +19% (18→21.6) НЕ робастен. No-PPR −15% (PPR несущий, seek слабый standalone). DT-A (Calmar~39/DD1.35%) сильнее. Журнал PPRFreqAI_1h_ATR_DT_B.md"
+
+# Контроль (anchor для свипа DT через обучение модели):
+#   dt_second_target: none  ≡  v18_fi sharpe-only (T1 только).

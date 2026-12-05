@@ -1,0 +1,171 @@
+{
+  "bot_name": "MACross-p25_q40_l10_w75",
+  "max_open_trades": 1,
+  "stake_currency": "USDT",
+  "stake_amount": 100,
+  "tradable_balance_ratio": 0.99,
+  "dry_run": true,
+  "dry_run_wallet": 1000,
+  "fiat_display_currency": "USD",
+  "timeframe": "4h",
+  "trading_mode": "futures",
+  "margin_mode": "isolated",
+  "fee": 0.0006,
+  "unfilledtimeout": {
+    "entry": 10,
+    "exit": 10,
+    "unit": "minutes"
+  },
+  "order_types": {
+    "entry": "market",
+    "exit": "market",
+    "emergency_exit": "market",
+    "stoploss": "market",
+    "stoploss_on_exchange": false
+  },
+  "entry_pricing": {
+    "price_side": "other",
+    "use_order_book": true,
+    "order_book_top": 1,
+    "price_last_balance": 0.0,
+    "check_depth_of_market": {
+      "enabled": false,
+      "bids_to_ask_delta": 1
+    }
+  },
+  "exit_pricing": {
+    "price_side": "other",
+    "use_order_book": true,
+    "order_book_top": 1
+  },
+  "exchange": {
+    "name": "binance",
+    "key": "",
+    "secret": "",
+    "ccxt_config": {},
+    "ccxt_async_config": {},
+    "pair_whitelist": [
+      "ETH/USDT:USDT"
+    ],
+    "pair_blacklist": []
+  },
+  "pairlists": [
+    {
+      "method": "StaticPairList"
+    }
+  ],
+  "dataformat_ohlcv": "feather",
+  "bot_loop_start_timeout": 60,
+  "initial_state": "stopped",
+  "internals": {
+    "process_throttle_secs": 5
+  },
+  "macross": {
+    "kind": "ema",
+    "short": 10,
+    "long": 50,
+    "sl_mult": 2.0,
+    "tp_mult": 6.0,
+    "max_bars": 24,
+    "cost_frac": 0.0012,
+    "pred_quantile": 0.4,
+    "pred_window": 75,
+    "pred_min_events": 15,
+    "gate": "score",
+    "score_lam": 1.0,
+    "runner_mode": "th"
+  },
+  "freqai": {
+    "enabled": true,
+    "identifier": "p25_q40_l10_w75",
+    "train_period_days": 365,
+    "backtest_period_days": 14,
+    "live_retrain_hours": 168,
+    "fit_live_predictions_candles": 0,
+    "purge_old_models": 2,
+    "macross_feature_blocks": [
+      "geometry",
+      "ext",
+      "context"
+    ],
+    "macross_sample_weight_multiplier": 30,
+    "feature_parameters": {
+      "include_timeframes": [
+        "4h"
+      ],
+      "include_corr_pairlist": [],
+      "label_period_candles": 24,
+      "include_shifted_candles": 0,
+      "indicator_periods_candles": [
+        1
+      ],
+      "DI_threshold": 0,
+      "weight_factor": 0,
+      "principal_component_analysis": false,
+      "use_SVM_to_remove_outliers": false,
+      "noise_standard_deviation": 0,
+      "plot_feature_importances": 0
+    },
+    "data_split_parameters": {
+      "test_size": 0,
+      "shuffle": false
+    },
+    "model_training_parameters": {
+      "n_estimators": 400,
+      "learning_rate": 0.02,
+      "max_depth": 6,
+      "min_child_weight": 10,
+      "subsample": 0.7,
+      "colsample_bytree": 0.7,
+      "gamma": 0,
+      "reg_alpha": 0.5,
+      "reg_lambda": 2.0,
+      "tree_method": "hist",
+      "n_jobs": 2,
+      "verbosity": 0,
+      "seed": 42,
+      "seed_ensemble_k": 3
+    },
+    "macross_feature_set": "top23",
+    "macross_heads": [
+      "tp",
+      "sl"
+    ],
+    "macross_head_cols": {
+      "&-tp": [
+        "%-ma_cross_context__adx_14",
+        "%-ma_cross_context__adx_slope_5",
+        "%-ma_cross_context__di_diff",
+        "%-ma_cross_context__adx_x_dir",
+        "%-ma_cross_context__natr_14",
+        "%-ma_cross_context__atr_ratio_7_28",
+        "%-ma_cross_context__bb_width_rank_200",
+        "%-ma_cross_context__squeeze_age",
+        "%-ma_cross_context__cusum_net_f",
+        "%-ma_cross_context__cusum_rate_96",
+        "%-ma_cross_context__cusum_flips_96",
+        "%-ma_cross_context__cusum_dir_agree",
+        "%-ma_cross_context__dist_low_w1",
+        "%-ma_cross_context__pos_in_w1",
+        "%-ma_cross_context__range_w1"
+      ],
+      "&-sl": [
+        "%-ma_cross_context__vol_rank_200",
+        "%-ma_cross_context__rvol_20",
+        "%-ma_cross_context__cusum_rate_96",
+        "%-ma_cross_context__cusum_flips_96",
+        "%-ma_cross_context__natr_14",
+        "%-ma_geometry__dist_abs",
+        "%-ma_cross_context__bb_width_20",
+        "%-ma_cross_context__parkinson_20",
+        "%-ma_cross_context__dist_high_m1",
+        "%-ma_cross_context__dist_low_w1",
+        "%-ma_cross_context__dist_low_w2",
+        "%-ma_cross_context__range_w1",
+        "%-ma_cross_context__squeeze_age",
+        "%-ma_cross_context__cusum_last_sign_f"
+      ]
+    },
+    "macross_embargo_bars": 25
+  }
+}

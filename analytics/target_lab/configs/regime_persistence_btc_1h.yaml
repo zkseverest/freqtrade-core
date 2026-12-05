@@ -1,0 +1,18 @@
+name: regime_persistence_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+fee: 0.0005
+
+# T16: Regime Persistence — доля будущих H баров с тем же EMA-режимом, что и сейчас
+target_module: regime_persistence
+
+variants:
+  - name: ema20_50_h24
+    target_params: {ema_fast: 20, ema_slow: 50, horizon: 24}
+
+  - name: ema20_50_h12
+    target_params: {ema_fast: 20, ema_slow: 50, horizon: 12}

@@ -1,0 +1,33 @@
+# Бриф MACross2h Tier4 v3.1 §13 — пересчёт F3 / F4 OP 2h в РЕЖИМЕ ОБУЧЕНИЯ ДВИЖКА (allbars, вес крестов ×30, XGB движка, окно 365 дн).
+# Стенд — `target_lab/_t4v31_op_engine.py` (поверх `_t4v3_op_feat.py` / `_t4v2_op_l0_screen.py` / `_macross_eventlab`; их код и профиль V2 не меняются).
+# Запуск — VPS-2, docker, env MA_CROSS_PRIMARY=10/40/ema, cwd = analytics:
+#   python -m target_lab._t4v31_op_engine --config target_lab/configs/t4v31_op_engine.yaml --mode r0|f3e|wfe|f4e [--labels tp24,rp24,mae12]
+name: t4v31_op_engine
+data: /home/dev/trade/user-data-ai/data/binance/futures/OP_USDT_USDT-2h-futures.feather
+ma_cross_primary: 10/40/ema
+is_start: "2022-01-01"      # события стенда events (контраст R0) — как скрин L0 v2
+is_end: "2026-01-01"
+oos_ref_end: "2026-10-01"   # 2026 = январь–сентябрь
+groups: [ma_geometry, ma_geometry_ext, ma_cross_context]   # пул 129 признаков (= блоки движка geometry / ext / context)
+frame: {sl_mult: 3.0, tp_mult: 6.0, max_bars: 48, timeframe_minutes: 120}
+trades_glob: /bt/t4v2r_op_base_{year}.zip                  # база «чемпион» по годам (2026 = янв–сен)
+trade_years: [2023, 2024, 2025, 2026]
+out_dir: runs/target_lab/t4v31_op_engine
+fl_runs: runs/feature_lab
+fl_sets: [t4_op_tp24, t4_op_rp24, t4_op_mae12]
+label_fl_set: {tp24: t4_op_tp24, rp24: t4_op_rp24, mae12: t4_op_mae12}   # набор лаборатории своей метки (отбор на 2023–2025)
+v3_f4_json: runs/target_lab/t4v3_op_feat/f4.json           # стабильные наборы F4 v3 (отбор по ρ признак ↔ метка не зависит от режима модели)
+
+# Метки — «больше = лучше»; параметры = лаборатории t4_op_* (паритет с движком — журнал v2-0)
+labels:
+  - {name: tp24, module: ma_cross_outcome, dir: native, better: high, params: {horizon: 24, mode: tp_first, sl_mult: 3.0, tp_mult: 6.0, cost_frac: 0.0012}}
+  - {name: rp24, module: ma_cross_path, dir: native, better: high, params: {horizon: 24, mode: regime_persist}}
+  - {name: mae12, module: ma_cross_quality, dir: native, better: high, negate: true, params: {horizon: 12, mode: mae, cost_frac: 0.0012, clip: 8.0}}
+
+# R0 — контроль выравнивания: прогноз стенда в режиме движка ↔ прогноз движка (непрерывные walk-forward M3 v2, gate none)
+r0:
+  models_dir: /m              # = /root/freqtrade-ai/models (только чтение)
+  engine_cfg_dir: /home/dev/trade/user-data-ai/configs/pairs/m2h
+  heads:
+    - {engine_id: t4v2a_op_mae12, head: "&-mae", label: {name: mae12, module: ma_cross_quality, dir: native, negate: true, params: {horizon: 12, mode: mae, cost_frac: 0.0012, clip: 8.0}}}
+    - {engine_id: t4v2a_op_mae36, head: "&-mae", label: {name: mae36, module: ma_cross_quality, dir: native, negate: true, params: {horizon: 36, mode: mae, cost_frac: 0.0012, clip: 8.0}}}

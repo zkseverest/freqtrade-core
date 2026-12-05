@@ -1,0 +1,8 @@
+{
+    "strategy_name": "PPRFreqAI_1h_EMA",
+    "parameters": {
+        "min_return": 0.001,
+        "rr_ratio": 2.5,
+        "max_trade_hours": 25
+    }
+}

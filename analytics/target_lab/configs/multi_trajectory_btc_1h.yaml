@@ -1,0 +1,23 @@
+name: multi_trajectory_btc_1h
+userdata_dir: /home/dev/trade/user_data
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+target_module: multi_trajectory
+variants:
+  - name: h1
+    target_params: {horizon: 1, mode: "return"}
+  - name: h3
+    target_params: {horizon: 3, mode: "return"}
+  - name: h6
+    target_params: {horizon: 6, mode: "return"}
+  - name: h12
+    target_params: {horizon: 12, mode: "return"}
+  - name: h24
+    target_params: {horizon: 24, mode: "return"}
+  - name: slope_1_24
+    target_params: {horizon: 24, mode: "slope"}

@@ -1,0 +1,19 @@
+name: realized_vol_ratio_btc_1h
+userdata_dir: /home/dev/trade/user_data
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+target_module: realized_vol_ratio
+variants:
+  - name: rv24_12h
+    target_params: {rv_period: 24, horizon: 12}
+  - name: rv24_24h
+    target_params: {rv_period: 24, horizon: 24}
+  - name: rv12_12h
+    target_params: {rv_period: 12, horizon: 12}
+  - name: rv12_24h
+    target_params: {rv_period: 12, horizon: 24}

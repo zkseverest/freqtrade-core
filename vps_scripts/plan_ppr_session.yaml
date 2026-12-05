@@ -1,0 +1,70 @@
+# План FreqAI сессии: двухстадийный FL + walk-forward на PPR паттерне.
+# Целевой таргет: atr_hit_21 (h=12, TP_K=2, SL_K=1)
+# Платформа: VPS-2 (212.8.229.89), 24 vCPU
+#
+# Запуск:
+#   tmux new -s freqai_session
+#   bash /root/freqtrade-ai/sessions/<id>/session_runner.sh
+#   Ctrl-B D   (detach, можно отключать SSH)
+#
+# Контроль:
+#   ssh root@212.8.229.89 "cat /root/freqtrade-ai/sessions/<id>/state.json | jq"
+#   ssh root@212.8.229.89 "tail -50 /root/freqtrade-ai/sessions/<id>/logs/runner.log"
+
+session_name: ppr_atr_hit_21_btc_2026-05-23
+
+# Пути на VPS-2
+paths:
+  analytics_dir: /root/analytics                    # клонированный analytics/ из локального репо
+  vps_freqtrade_dir: /root/freqtrade-ai
+  runs_dir: /root/analytics/runs
+
+steps:
+  # ─────────── ФАЗА 1: Feature Lab ───────────
+  - name: stage1_fl_no_mask
+    cmd: cd /root/analytics && python3 -m feature_lab.cli run --config feature_lab/configs/fl_stage1_no_mask_btc_1h.yaml
+    expected_minutes: 10
+
+  - name: stage2_fl_ppr
+    cmd: cd /root/analytics && python3 -m feature_lab.cli run --config feature_lab/configs/fl_stage2_ppr_btc_1h.yaml
+    expected_minutes: 5
+
+  - name: feature_overlap_analysis
+    # Скрипт находит последние stage1/stage2 директории и сравнивает их
+    cmd: |
+      cd /root/analytics
+      STAGE1_DIR=$(ls -td runs/feature_lab/*_fl_stage1_no_mask_btc_1h 2>/dev/null | head -1)
+      STAGE2_DIR=$(ls -td runs/feature_lab/*_fl_stage2_ppr_btc_1h 2>/dev/null | head -1)
+      if [[ -z "$STAGE1_DIR" || -z "$STAGE2_DIR" ]]; then
+        echo "ERROR: не найден один из stage директорий"
+        exit 1
+      fi
+      OUT_DIR="runs/feature_lab/overlap_$(date +%Y%m%d_%H%M%S)"
+      mkdir -p "$OUT_DIR"
+      python3 feature_overlap.py \
+        --stage1 "$STAGE1_DIR/stages.json" \
+        --stage2 "$STAGE2_DIR/stages.json" \
+        --out "$OUT_DIR/overlap.md" \
+        --top-n 25
+      echo "OVERLAP_DIR=$OUT_DIR" > /tmp/overlap_result.env
+    expected_minutes: 1
+
+  # ─────────── ФАЗА 2: FreqAI walk-forward (требует апгрейд до 24 vCPU) ───────────
+  # ⚠️ Перед запуском Фазы 2 пользователь должен:
+  #   1. Прочитать runs/feature_lab/overlap_*/overlap.md
+  #   2. Подтвердить финальный feature_set
+  #   3. Создать стратегию с этим feature_set в user_data/strategies/
+  #   4. Раскомментировать шаги ниже и поменять <STRATEGY_NAME> + <CONFIG>
+
+  # - name: freqai_walk_forward_btc
+  #   cmd: cd /root/freqtrade-ai && docker compose run --rm freqtrade-freqai backtesting --config /freqtrade/user_data/<CONFIG>.json --strategy <STRATEGY_NAME> --timerange 20250101-20260101 --freqaimodel XGBoostRegressorMultiTarget
+  #   expected_minutes: 60
+
+  # - name: upload_model_btc_to_s3
+  #   cmd: bash /root/scripts/upload_model_to_s3.sh <MODEL_ID> --cleanup
+  #   expected_minutes: 5
+
+  # ─────────── ФАЗА 3: Multipair (8 alpha pairs из памяти PPR) ───────────
+  # - name: freqai_multipair
+  #   cmd: ...
+  #   expected_minutes: 480

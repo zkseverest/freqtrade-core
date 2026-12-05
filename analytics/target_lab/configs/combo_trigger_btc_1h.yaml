@@ -1,0 +1,23 @@
+name: combo_trigger_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+# Разведочный прогон для сравнения:
+#   Таргет A: atr_hit_21  — TP/SL first-hit ATR (h=24, TP2/SL1)
+#   Таргет B: forward_sharpe — Шарп следующих 24 баров
+# Запуск: python3 -m target_lab.cli run --config target_lab/configs/combo_trigger_btc_1h.yaml
+
+target_module: atr_hit_21
+mask: ppr_any
+
+variants:
+  - name: N24_TP2_SL1
+    target_params: {horizon: 24, TP_K: 2.0, SL_K: 1.0, atr_period: 14}
+
+  - name: N12_TP2_SL1
+    target_params: {horizon: 12, TP_K: 2.0, SL_K: 1.0, atr_period: 14}

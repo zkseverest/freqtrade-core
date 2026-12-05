@@ -1,0 +1,18 @@
+name: sign_flip_rate_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+fee: 0.0005
+
+# T17: Sign-Flip Rate — частота смены знака доходности на горизонте H
+target_module: sign_flip_rate
+
+variants:
+  - name: h24
+    target_params: {horizon: 24}
+
+  - name: h12
+    target_params: {horizon: 12}

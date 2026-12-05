@@ -1,0 +1,59 @@
+{
+ "max_open_trades": 1,
+ "stake_currency": "USDT",
+ "stake_amount": 100,
+ "tradable_balance_ratio": 0.99,
+ "dry_run": true,
+ "dry_run_wallet": 5000,
+ "stoploss": -0.1,
+ "use_custom_stoploss": true,
+ "order_types": {
+  "entry": "limit",
+  "exit": "limit",
+  "emergency_exit": "market",
+  "stoploss": "market",
+  "stoploss_on_exchange": false
+ },
+ "order_time_in_force": {
+  "entry": "GTC",
+  "exit": "GTC"
+ },
+ "trading_mode": "futures",
+ "margin_mode": "isolated",
+ "exchange": {
+  "name": "binance",
+  "key": "",
+  "secret": "",
+  "ccxt_config": {
+   "enableRateLimit": true,
+   "options": {
+    "defaultType": "future"
+   }
+  },
+  "pair_whitelist": [
+   "ETH/USDT:USDT"
+  ],
+  "pair_blacklist": []
+ },
+ "entry_pricing": {
+  "price_side": "other",
+  "use_order_book": true,
+  "order_book_top": 1
+ },
+ "exit_pricing": {
+  "price_side": "other",
+  "use_order_book": true,
+  "order_book_top": 1
+ },
+ "pairlists": [
+  {
+   "method": "StaticPairList"
+  }
+ ],
+ "bot_name": "ichi_e24_g0_solo",
+ "initial_state": "running",
+ "internals": {
+  "process_throttle_secs": 5
+ },
+ "strategy": "IchimokuFreqAI_1h_ETH"
+}

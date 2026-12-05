@@ -1,0 +1,38 @@
+name: atr_hit_21_btc_rw2
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# REWORK 2 от REWORK 1 (20260520_104243)
+# Проблема: max_vif=23.57 — волатильность-фичи (atr_28, realized_vol, gk_vol, bb_width) коллинеарны
+# Фикс: corr_threshold 0.95 → 0.90 → вычистит парные волатильность-меры, оставит лучших представителей
+# use_reduced=false — оставляем, дало top_perm=0.031 (был 0.004)
+
+target:
+  module: atr_hit_21
+  params:
+    horizon: 12
+    TP_K: 2.0
+    SL_K: 1.0
+    atr_period: 14
+
+groups:
+  - trend
+  - momentum
+  - regime
+  - returns
+  - volatility
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.90   # снизили с 0.95 → устраняет коллинеарность volatility-фич
+  mi_top_n: 35
+  perm_repeats: 3
+  perm_splits: 2
+  final_top_n: 15
+  compute_vif: true

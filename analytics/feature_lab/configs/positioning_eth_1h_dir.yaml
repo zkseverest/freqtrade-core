@@ -1,0 +1,31 @@
+name: positioning_eth_1h_dir
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+
+# Сырьё позиционирования (metrics/premium/funding) подмешивается в df → группа positioning.
+# metrics/premium: external_dir/<kind>/<SYMBOL>-<kind>.feather; funding — из futures.
+external_dir: /home/dev/trade/user-data-ai/data/binance/external
+
+# Direction-проба (локальный САНИТИ, НЕ гейт §2): sign(ret)·|ret| на 24h.
+# Настоящий гейт — val-IC traj_slope на VPS-2 (Ф2 п.3).
+target:
+  module: signed_abs_return
+  params:
+    horizon: 24
+
+mask: always_on
+
+groups:
+  - positioning
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.35
+  corr_threshold: 0.95
+  mi_top_n: 30
+  final_top_n: 15

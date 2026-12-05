@@ -1,0 +1,19 @@
+name: funding_rate_forecast_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+fee: 0.0005
+
+# T19: Funding Rate Forecast — изменение среднего funding rate на горизонте H
+# (новый источник данных: BTC_USDT_USDT-1h-funding_rate.feather, не OHLCV-производная)
+target_module: funding_rate_forecast
+
+variants:
+  - name: h24
+    target_params: {horizon: 24, userdata_dir: /home/dev/trade/user-data-ai, pair: "BTC/USDT:USDT", exchange: binance, timeframe: "1h"}
+
+  - name: h12
+    target_params: {horizon: 12, userdata_dir: /home/dev/trade/user-data-ai, pair: "BTC/USDT:USDT", exchange: binance, timeframe: "1h"}

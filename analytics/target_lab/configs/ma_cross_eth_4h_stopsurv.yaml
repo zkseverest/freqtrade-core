@@ -1,0 +1,28 @@
+# Матрица M2 — скрин таргетов линии MACross (ETH perp 4h, ТОЛЬКО ETH).
+# ⚠️ Гейт ветки — НЕ этот прогон, а условный скрин на барах креста (`_macross_eventlab.py`,
+# forward MODEL-IC + shuffle-пол + тавтология-батарея по дисциплине screen_v2).
+# Этот конфиг даёт Oracle/Tradability/WR по вариантам — вспомогательная картина, не вердикт.
+# Окно = ТОЛЬКО IS. OOS 2026-01+ в подборе вариантов не участвует.
+name: ma_cross_eth_4h_stopsurv
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 4h
+candle_type: futures
+timerange: 20230101-20260101
+fee: 0.0006                       # консервативно: 0.06%/сторона = 0.12% round-trip
+
+mask: ma_cross_any                # та же маска, что в Feature Lab и в populate_entry_trend
+
+target_module: ma_cross_stop_survival
+variants:
+  - name: margin_h24_sl15         # запас до стопа в ATR (регрессия)
+    target_params: {horizon: 24, sl_mult: 1.5, mode: margin}
+  - name: binary_h24_sl15         # факт «стоп не задет» (под классификатор)
+    target_params: {horizon: 24, sl_mult: 1.5, mode: binary}
+  - name: mae_h24                 # сырой MAE в ATR по направлению креста
+    target_params: {horizon: 24, mode: mae}
+  - name: margin_h12_sl15
+    target_params: {horizon: 12, sl_mult: 1.5, mode: margin}
+  - name: margin_h24_sl10
+    target_params: {horizon: 24, sl_mult: 1.0, mode: margin}

@@ -1,0 +1,110 @@
+[
+  {
+    "max_open": 3,
+    "capital": 300,
+    "profit_pct": 87.41,
+    "profit_usdt": 262.232,
+    "trades": 141,
+    "trades_pm": 11.75,
+    "calmar": 55.25,
+    "sortino": 6.91,
+    "sharpe": 1.8,
+    "maxdd_pct": 0.0
+  },
+  {
+    "max_open": 4,
+    "capital": 400,
+    "profit_pct": 79.28,
+    "profit_usdt": 317.126,
+    "trades": 150,
+    "trades_pm": 12.5,
+    "calmar": 64.35,
+    "sortino": 8.37,
+    "sharpe": 2.16,
+    "maxdd_pct": 0.0
+  },
+  {
+    "max_open": 5,
+    "capital": 500,
+    "profit_pct": 74.22,
+    "profit_usdt": 371.085,
+    "trades": 155,
+    "trades_pm": 12.916666666666666,
+    "calmar": 72.95,
+    "sortino": 9.7,
+    "sharpe": 2.49,
+    "maxdd_pct": 0.0
+  },
+  {
+    "max_open": 6,
+    "capital": 600,
+    "profit_pct": 69.02,
+    "profit_usdt": 414.092,
+    "trades": 161,
+    "trades_pm": 13.416666666666666,
+    "calmar": 78.23,
+    "sortino": 10.96,
+    "sharpe": 2.75,
+    "maxdd_pct": 0.0
+  },
+  {
+    "max_open": 7,
+    "capital": 700,
+    "profit_pct": 59.16,
+    "profit_usdt": 414.092,
+    "trades": 161,
+    "trades_pm": 13.416666666666666,
+    "calmar": 74.18,
+    "sortino": 10.96,
+    "sharpe": 2.75,
+    "maxdd_pct": 0.0
+  },
+  {
+    "max_open": 8,
+    "capital": 800,
+    "profit_pct": 55.84,
+    "profit_usdt": 446.702,
+    "trades": 165,
+    "trades_pm": 13.75,
+    "calmar": 79.5,
+    "sortino": 11.91,
+    "sharpe": 2.88,
+    "maxdd_pct": 0.0
+  },
+  {
+    "max_open": 10,
+    "capital": 1000,
+    "profit_pct": 44.67,
+    "profit_usdt": 446.702,
+    "trades": 165,
+    "trades_pm": 13.75,
+    "calmar": 74.36,
+    "sortino": 11.91,
+    "sharpe": 2.88,
+    "maxdd_pct": 0.0
+  },
+  {
+    "max_open": 12,
+    "capital": 1200,
+    "profit_pct": 37.23,
+    "profit_usdt": 446.702,
+    "trades": 165,
+    "trades_pm": 13.75,
+    "calmar": 70.94,
+    "sortino": 11.91,
+    "sharpe": 2.88,
+    "maxdd_pct": 0.0
+  },
+  {
+    "max_open": 14,
+    "capital": 1400,
+    "profit_pct": 31.91,
+    "profit_usdt": 446.702,
+    "trades": 165,
+    "trades_pm": 13.75,
+    "calmar": 68.49,
+    "sortino": 11.91,
+    "sharpe": 2.88,
+    "maxdd_pct": 0.0
+  }
+]

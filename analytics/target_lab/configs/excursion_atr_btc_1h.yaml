@@ -1,0 +1,25 @@
+name: excursion_atr_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+fee: 0.0005
+
+# T13: ATR-нормализованные MFE/MAE — "экстремальные события" / tail target
+# Гипотеза пользователя: max_drawdown_over_next_24h, MFE/MAE — для оценки риска и калибровки стопа
+# (стоп = 1×ATR от close, либо low − 0.3×ATR) — насколько типичный MAE/ATR оправдывает каждый вариант
+target_module: excursion_atr
+
+variants:
+  - name: long_mae_h24
+    target_params: {horizon: 24, mode: mae, direction: long, atr_period: 14}
+  - name: long_mfe_h24
+    target_params: {horizon: 24, mode: mfe, direction: long, atr_period: 14}
+  - name: long_ratio_h24
+    target_params: {horizon: 24, mode: ratio, direction: long, atr_period: 14}
+  - name: short_mae_h24
+    target_params: {horizon: 24, mode: mae, direction: short, atr_period: 14}
+  - name: short_mfe_h24
+    target_params: {horizon: 24, mode: mfe, direction: short, atr_period: 14}

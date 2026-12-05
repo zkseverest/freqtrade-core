@@ -1,0 +1,172 @@
+{
+  "max_open_trades": 5,
+  "stake_currency": "USDT",
+  "stake_amount": 100,
+  "tradable_balance_ratio": 0.99,
+  "dry_run": true,
+  "dry_run_wallet": 5000,
+  "stoploss": -0.1,
+  "use_custom_stoploss": true,
+  "order_types": {
+    "entry": "limit",
+    "exit": "limit",
+    "emergency_exit": "market",
+    "stoploss": "market",
+    "stoploss_on_exchange": false
+  },
+  "order_time_in_force": {
+    "entry": "GTC",
+    "exit": "GTC"
+  },
+  "trading_mode": "futures",
+  "margin_mode": "isolated",
+  "exchange": {
+    "name": "binance",
+    "key": "",
+    "secret": "",
+    "ccxt_config": {
+      "enableRateLimit": true,
+      "options": {
+        "defaultType": "future"
+      }
+    },
+    "pair_whitelist": [
+      "XMR/USDT:USDT",
+      "AAVE/USDT:USDT",
+      "XRP/USDT:USDT",
+      "ETH/USDT:USDT",
+      "SUI/USDT:USDT"
+    ],
+    "pair_blacklist": []
+  },
+  "entry_pricing": {
+    "price_side": "other",
+    "use_order_book": true,
+    "order_book_top": 1
+  },
+  "exit_pricing": {
+    "price_side": "other",
+    "use_order_book": true,
+    "order_book_top": 1
+  },
+  "pairlists": [
+    {
+      "method": "StaticPairList"
+    }
+  ],
+  "bot_name": "DT_BEST_sharpe_time_s080",
+  "initial_state": "running",
+  "internals": {
+    "process_throttle_secs": 5
+  },
+  "freqai": {
+    "enabled": true,
+    "purge_old_models": 2,
+    "save_backtest_models": false,
+    "freqaimodel": "XGBoostRegressorMultiTarget",
+    "identifier": "DT_BEST_sharpe_time_s080",
+    "ppr_sample_weight_multiplier": 1.0,
+    "trade_leverage": 10.0,
+    "train_period_days": 120,
+    "backtest_period_days": 7,
+    "live_retrain_hours": 24,
+    "expiration_hours": 48,
+    "feature_groups": [
+      "baseline",
+      "levels",
+      "strategy_metrics",
+      "deriv"
+    ],
+    "target_params": {
+      "N": 24,
+      "TP_K": 2.0,
+      "SL_K": 1.0
+    },
+    "feature_parameters": {
+      "include_timeframes": [
+        "1h"
+      ],
+      "indicator_periods_candles": [
+        1
+      ],
+      "include_corr_pairlist": [
+        "BTC/USDT:USDT",
+        "ETH/USDT:USDT",
+        "SOL/USDT:USDT"
+      ],
+      "label_period_candles": 24,
+      "include_shifted_candles": 0,
+      "DI_threshold": 1.5,
+      "use_SVM_to_remove_outliers": false,
+      "weight_factor": 0.9,
+      "plot_feature_importances": 0,
+      "noise_standard_deviation": 0.0,
+      "principal_component_analysis": false
+    },
+    "data_split_parameters": {
+      "test_size": 0.15,
+      "shuffle": false
+    },
+    "model_training_parameters": {
+      "n_estimators": 400,
+      "learning_rate": 0.02,
+      "max_depth": 6,
+      "min_child_weight": 100,
+      "subsample": 0.7,
+      "colsample_bytree": 0.7,
+      "reg_alpha": 0.5,
+      "reg_lambda": 2.0,
+      "tree_method": "hist",
+      "eval_metric": "rmse",
+      "verbosity": 1,
+      "n_jobs": 3,
+      "seed": 42
+    },
+    "weight_factor": 0.9,
+    "activate_tensorboard": false,
+    "use_sharpe_target": true,
+    "use_tp_target": false,
+    "entry_params": {
+      "min_sharpe_long": 0.8,
+      "min_sharpe_short": 0.8,
+      "dt_min_abs_return": 0.4
+    },
+    "use_ppr_gate": true,
+    "feature_keep": [
+      "1d_atr_pct",
+      "sm_ret_skew_168",
+      "sm_ret_kurt_168",
+      "dist_week_low",
+      "dist_week_high",
+      "price_vs_ema200",
+      "d_funding_mean_24",
+      "round_number_dist",
+      "pivot_high_dist_w",
+      "sm_vov_72",
+      "pivot_low_dist_w",
+      "ema_cross_20_50",
+      "sm_win_rate_168",
+      "swing_position_w",
+      "atr_pct_14",
+      "ema50_slope"
+    ],
+    "dt_second_target": "none",
+    "feature_mode": "hybrid",
+    "fl_groups": [
+      "time"
+    ],
+    "fl_keep": [
+      "time__hours_to_friday_8utc",
+      "time__dow_sin",
+      "time__dom_cos",
+      "time__month_sin",
+      "time__dom_sin",
+      "time__month_cos",
+      "time__dow_cos",
+      "time__is_sunday"
+    ]
+  },
+  "strategy": "PPRFreqAI_1h_ATR_v23_dtfl",
+  "timerange": "20250101-20260101",
+  "_note": "ПОБЕДИТЕЛЬ Tier0+1: impulse-25+time, sharpe-only, PPR-гейт, s0.80, noise0. Calmar~19/DD~3.5%/+14.6%/154 (σ_run≈1.6). Деньги: noise 0.01 как регуляризация — опционально."
+}

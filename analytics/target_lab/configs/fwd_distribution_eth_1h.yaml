@@ -1,0 +1,21 @@
+# T29 fwd_tail_asymmetry — ETH 1h, варианты горизонта/квантиля.
+# Распределительное семейство T29/T30/T31 (RECOMMENDATIONS_2026-07-06 §3.3), создано 2026-07-06.
+# Гейт — screen_v2; конфиги cli — для вариантных прогонов после скрина.
+# T30 fwd_skew / T31 fwd_cvar — конфиги-соседи fwd_skew_eth_1h.yaml / fwd_cvar_eth_1h.yaml.
+name: fwd_tail_asymmetry_eth_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260630
+fee: 0.0005
+
+target_module: fwd_tail_asymmetry
+variants:
+  - name: h24_q25               # дефолт: при H=24 хвостовые квантили 0.10 шумны (2–3 точки)
+    target_params: {horizon: 24, q: 0.25}
+  - name: h48_q25
+    target_params: {horizon: 48, q: 0.25}
+  - name: h48_q10               # настоящие хвосты — только на длинном окне
+    target_params: {horizon: 48, q: 0.10}

@@ -1,0 +1,28 @@
+# MACross-2H §27.19, этап 1: состояние рынка по осям Пардо как цель (ZEC 2h).
+# Оси: направленность (ER будущего окна), амплитуда (диапазон/ATR), choppiness; класс «боковик» ER < 0.15.
+# Окно 36 = барьер сделки (72 ч), 72 — контроль. reference_feature = тот же показатель по прошлому окну,
+# поэтому IC здесь = персистентность оси (нижняя граница предсказуемости), не оценка модели.
+name: pardo_state_zec_2h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ZEC/USDT:USDT
+timeframe: 2h
+candle_type: futures
+timerange: 20210101-20260901
+fee: 0.0006
+
+target_module: pardo_state
+
+variants:
+  - name: er_h36
+    target_params: {horizon: 36, mode: er}
+  - name: range_h36
+    target_params: {horizon: 36, mode: range}
+  - name: chop_h36
+    target_params: {horizon: 36, mode: chop}
+  - name: class_s_h36
+    target_params: {horizon: 36, mode: class_s, er_thr: 0.15}
+  - name: er_h72
+    target_params: {horizon: 72, mode: er}
+  - name: range_h72
+    target_params: {horizon: 72, mode: range}

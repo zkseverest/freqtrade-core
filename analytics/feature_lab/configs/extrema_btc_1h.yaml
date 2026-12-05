@@ -1,0 +1,43 @@
+name: extrema_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# T05 extrema_smoothed: лучший вариант для BTC (σ=1.133, REWORK)
+target:
+  module: extrema_smoothed
+  params:
+    order: 16
+    time_stop_h: 36
+
+# Нет паттерна — модель торгует все бары где score < -0.5 (лонг) / > 0.5 (шорт)
+mask: always_on
+
+groups:
+  - swing_position       # КЛЮЧЕВАЯ: позиция в N-баровом окне — reference_feature таргета
+  - momentum             # RSI / Stoch / CCI / WilliamsR — разворотные зоны
+  - trend                # EMA дистанции / ADX / MACD — mean-reversion контекст
+  - volatility           # BB %B / ATR / realized vol — позиция в канале
+  - volume               # vol_ratio / MFI / CMF — объём у разворотов
+  - time_features        # sin/cos часа/дня — периодичность свингов
+  - microstructure       # body/wick ratios / streak — структура свечи у разворота
+  - regime               # Hurst / Choppiness / vol_regime — режим рынка
+  - returns              # zscore / cum_ret / лаги — перерастяженность и импульс
+
+# Сырые фичи — XGBoost лучше находит нелинейные паттерны без PCA-сглаживания
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.90       # строже default чтобы убрать коллинеарные фичи
+  mi_top_n: 40               # шире пул для permutation importance
+  perm_repeats: 5
+  perm_splits: 3
+  perm_min_samples: 300
+  final_top_n: 20
+  vif_filter: true
+  vif_threshold: 10.0
+  compute_vif: true

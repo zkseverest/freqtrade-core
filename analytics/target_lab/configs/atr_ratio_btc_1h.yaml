@@ -1,0 +1,21 @@
+# ✅ DT-A (2026-06): atr_ratio как T2 DT-A предсказуем IC≈0.51; безнаковый → применять ИНВЕРТИРОВАННО
+# (entry-гейт сжатия dt_max_vol_expand≈−0.05) → DD÷2.6, Calmar ×2.1. Журнал PPRFreqAI_1h_ATR_DT_A.md.
+name: atr_ratio_btc_1h
+userdata_dir: /home/dev/trade/user_data
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+target_module: atr_ratio
+variants:
+  - name: atr14_12h
+    target_params: {atr_period: 14, horizon: 12}
+  - name: atr14_24h
+    target_params: {atr_period: 14, horizon: 24}
+  - name: atr7_12h
+    target_params: {atr_period: 7, horizon: 12}
+  - name: atr7_24h
+    target_params: {atr_period: 7, horizon: 24}

@@ -1,0 +1,50 @@
+name: ppr_h5_dow
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# F05 — H5: PPR + time group (day-of-week hypothesis)
+# Гипотезы:
+#   1. is_sunday (dow==6): воскресенье — низкая ликвидность → манипуляции → PPR ложные
+#   2. is_weekend: суббота тоже хуже
+#   3. is_monday: понедельник — открытие недели, возможен gap-driven PPR (хуже или лучше?)
+#   4. is_us / is_overlap_eu_us: сессионный контекст влияет на исход PPR
+#   5. choppiness_14 (regime group): выбрана в F02, ещё не в стратегии — проверяем снова
+#   6. ema_spread_50_200 (trend group): выбрана в F02, проверяем устойчивость
+#   Фичи из v9_filt стратегии уже проверены эмпирически → trend/momentum/volatility groups
+
+target:
+  module: atr_hit_21
+  params:
+    horizon: 12
+    TP_K: 2.0
+    SL_K: 1.0
+    atr_period: 14
+
+mask: ppr_any
+
+groups:
+  - trend
+  - momentum
+  - regime
+  - returns
+  - volatility
+  - time_features   # НОВОЕ: calendar/time группу (time.py конфликтует с stdlib)
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.95
+  mi_top_n: 30
+  perm_repeats: 5
+  perm_splits: 3
+  perm_min_samples: 300
+  final_top_n: 15
+  compute_vif: true
+  vif_filter: true
+  vif_threshold: 10.0
+  vif_min_features: 4

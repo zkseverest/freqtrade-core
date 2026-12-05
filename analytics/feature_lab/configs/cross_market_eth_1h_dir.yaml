@@ -1,0 +1,26 @@
+name: cross_market_eth_1h_dir
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240920-20260528
+
+# Кросс-рыночные индексы (build_market_indices.py, Variant C) → группа cross_market.
+market_indices: /home/dev/trade/user-data-ai/data/binance/external/market_indices.feather
+
+# Direction-проба (САНИТИ, не гейт §2). Настоящий гейт — val-IC traj_slope на VPS-2.
+target:
+  module: signed_abs_return
+  params:
+    horizon: 24
+
+mask: always_on
+groups:
+  - cross_market
+use_reduced: false
+selection:
+  max_nan_ratio: 0.35
+  corr_threshold: 0.95
+  mi_top_n: 30
+  final_top_n: 15

@@ -1,0 +1,38 @@
+# Трек ZEC на 2h, шаг 2: пар-специфичный набор признаков под НОВУЮ конструкцию
+# (задание пользователя 10.09.2026: «голова slveto на пар-специфичных наборах ZEC»).
+# Конструкция шага 1 без трейлов: EMA 5/20, стоп 3 / тейк 6 ATR14, тайм-барьер 36 свечей (72 ч).
+# Маска и таргет = та же конструкция (иначе метка считалась бы по другому кресту, чем входы движка).
+# Признаки считаются с MA_CROSS_PRIMARY=5/20/ema (переменная окружения при запуске).
+# Окно отбора = только IS 2022-01 … 2026-01; 2026 в отборе не участвует.
+name: zec2h_e520_own
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ZEC/USDT:USDT
+timeframe: 2h
+candle_type: futures
+timerange: 20220101-20260101
+
+target:
+  module: ma_cross_outcome
+  params: {horizon: 36, sl_mult: 3.0, tp_mult: 6.0, short: 5, long: 20, kind: ema}
+
+mask: ma_cross_e5_20_any
+mask_diagnostic: dual
+
+groups:
+  - ma_geometry
+  - ma_geometry_ext
+  - ma_cross_context
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.35
+  corr_threshold: 0.90
+  mi_top_n: 60
+  perm_repeats: 5
+  perm_splits: 3
+  perm_min_samples: 150
+  final_top_n: 45
+  vif_filter: true
+  vif_threshold: 10.0

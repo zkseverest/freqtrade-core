@@ -1,0 +1,28 @@
+# Бриф MACross2h Tier4 v3.2 §14.1 (блок P) — контраст навыка MAE: ADA (эшелон 2, mae36 c25 — эталон регрессии), стенд в режиме движка `_t4v31_op_engine.py`.
+# Каркас ADA = конфиг движка `t2p3_ada_mae36_c25` (EMA 12/48, стоп 2.5, тейк 6, барьер 96); структура обучения = OP. Сохранённых прогнозов движка нет — R0 на BNB.
+# Запуск — VPS-2, docker, env MA_CROSS_PRIMARY=12/48/ema, cwd = analytics:
+#   python -m target_lab._t4v31_op_engine --config target_lab/configs/t4v32_ada_engine.yaml --mode f3e,wfe
+name: t4v32_ada_engine
+data: /home/dev/trade/user-data-ai/data/binance/futures/ADA_USDT_USDT-2h-futures.feather
+ma_cross_primary: 12/48/ema
+is_start: "2022-01-01"
+is_end: "2026-01-01"
+oos_ref_end: "2026-10-01"
+wf_anchor: "2023-07-01"
+groups: [ma_geometry, ma_geometry_ext, ma_cross_context]
+frame: {sl_mult: 2.5, tp_mult: 6.0, max_bars: 96, timeframe_minutes: 120}
+trades_glob: /bt/t2p1_ada_e12_48_s2.5t6_h96_{year}.zip        # база без ML каркаса ADA эшелона 2 по годам
+trade_years: [2023, 2024, 2025, 2026]
+out_dir: runs/target_lab/t4v32_ada
+fl_runs: runs/feature_lab
+fl_sets: [t2_ada_mae36, t2_ada_mae12]
+label_fl_set: {mae36: t2_ada_mae36, mae12: t2_ada_mae12}
+label_engine_cols: {mae36: {engine_id: t2p3_ada_mae36_c25, head: "&-mae"}}
+
+labels:
+  - {name: mae36, module: ma_cross_quality, dir: native, better: high, negate: true, params: {horizon: 36, mode: mae, cost_frac: 0.0012, clip: 8.0, short: 12, long: 48, kind: ema}}
+  - {name: mae12, module: ma_cross_quality, dir: native, better: high, negate: true, params: {horizon: 12, mode: mae, cost_frac: 0.0012, clip: 8.0, short: 12, long: 48, kind: ema}}
+
+r0:
+  engine_cfg_dir: /home/dev/trade/user-data-ai/configs/pairs/m2h
+  heads: []

@@ -1,0 +1,37 @@
+name: ppx_test_btc
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# Таргет atr_hit_21 — тот же что в основном сете F02+ atr_hit
+target:
+  module: atr_hit_21
+  params:
+    horizon: 12
+    TP_K: 2.0
+    SL_K: 1.0
+    atr_period: 14
+
+# Маска PPR — как в основных исследованиях
+mask: ppr_any
+mask_diagnostic: dual
+
+# Только prediction_proxy — изолированный тест
+groups:
+  - prediction_proxy
+
+use_reduced: false   # raw фичи — 20 колонок, нет смысла в PCA для 5 типов×4 окна
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.90   # жёсткий — ожидаем высокую корреляцию между окнами
+  mi_top_n: 20
+  perm_repeats: 5
+  perm_splits: 3
+  final_top_n: 10
+  vif_filter: true
+  vif_threshold: 10.0
+  compute_vif: true

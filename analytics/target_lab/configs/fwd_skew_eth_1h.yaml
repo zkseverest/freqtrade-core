@@ -1,0 +1,17 @@
+# T30 fwd_skew — ETH 1h (моментный родственник T29; смоук: corr T29↔T30 всего 0.24).
+# Создан 2026-07-06 (RECOMMENDATIONS_2026-07-06 §3.3). Гейт — screen_v2.
+name: fwd_skew_eth_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260630
+fee: 0.0005
+
+target_module: fwd_skew
+variants:
+  - name: h24
+    target_params: {horizon: 24, clip: 3.0}
+  - name: h48                   # третий момент устойчивее на длинном окне
+    target_params: {horizon: 48, clip: 3.0}

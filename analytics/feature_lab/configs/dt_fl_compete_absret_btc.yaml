@@ -1,0 +1,48 @@
+name: dt_fl_compete_absret_btc
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+target:
+  module: abs_return
+  params:
+    horizon: 24
+    atr_period: 14
+mask: ppr_any
+mask_diagnostic: dual
+groups:
+- volatility
+- volume
+- trend
+- momentum
+- regime
+- returns
+- divergence
+- macd_extended
+- ichimoku
+- microstructure
+- smart_money
+- speed
+- sequence_patterns
+- swing_position
+- impulse
+- prediction_proxy
+- time_features
+- multi_timeframe
+- levels
+- derivatives
+- strategy_metrics
+- inter_pair_indices
+use_reduced: false
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.9
+  mi_top_n: 50
+  perm_repeats: 5
+  perm_splits: 3
+  final_top_n: 20
+  vif_filter: true
+  vif_threshold: 10.0
+  compute_vif: true

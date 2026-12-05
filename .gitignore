@@ -1,0 +1,34 @@
+# Секреты и боевые конфиги с паролями/ключами
+config_dryrun.json
+config_webserver.json
+FREQTRADE_ACCESS.md
+.env
+.env.*
+*.pem
+*.key
+.htpasswd*
+
+# Рыночные данные, веса моделей, базы сделок и результаты бэктестов
+data/**/*.feather
+data/**/*.parquet
+models/
+trades/
+logs/
+backtest_results/
+**/runs/
+
+# Временные файлы и бинарники
+__pycache__/
+*.py[cod]
+*.feather
+*.parquet
+*.pkl
+*.joblib
+*.sqlite*
+*.db
+*.zip
+*.tar
+*.gz
+*.tgz
+*.log
+*.png

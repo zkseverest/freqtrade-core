@@ -1,0 +1,103 @@
+services:
+  freqtrade-webserver:
+    image: freqtrade-ai-freqtrade-freqai:latest
+    build: .
+    container_name: freqtrade-webserver
+    restart: unless-stopped
+    mem_limit: 8g
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - ./config_webserver.json:/freqtrade/user_data/config_webserver.json:ro
+      - ./pairs_33_perp_2021_2022.json:/freqtrade/user_data/pairs_33_perp_2021_2022.json:ro
+      - ./strategies:/freqtrade/user_data/strategies
+      - ./strategies_macross2h_rt:/freqtrade/user_data/strategies_macross2h_rt
+      - ./strategies_macross2h_pf2stl:/freqtrade/user_data/strategies_macross2h_pf2stl
+      - ./strategies_macross:/freqtrade/user_data/strategies_macross
+      - ./strategies_sol:/freqtrade/user_data/strategies_sol
+      - ./strategies_zec:/freqtrade/user_data/strategies_zec
+      - ./strategies_grid:/freqtrade/user_data/strategies_grid
+      - ./freqai_models_macross:/freqtrade/user_data/freqai_models_macross
+      - ./configs:/freqtrade/user_data/configs
+      - ./data:/freqtrade/user_data/data
+      - ./models:/freqtrade/user_data/models
+      - ./logs:/freqtrade/user_data/logs
+      - ./trades:/freqtrade/user_data/trades
+      - ./backtest_results:/freqtrade/user_data/backtest_results
+      - ./analytics:/freqtrade/analytics:ro
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed
+      - ./hyperopts:/freqtrade/user_data/hyperopts
+      - ./freqai_models/XGBoostRegressorMultiTarget.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostRegressorMultiTarget.py:ro
+      - ./freqai_models/XGBoostClassifierSW.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostClassifierSW.py:ro
+      - ./freqai_models/XGBoostDualFamilySW.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostDualFamilySW.py:ro
+      - ./freqai_models/CascadeIchimokuXGB.py:/freqtrade/freqtrade/freqai/prediction_models/CascadeIchimokuXGB.py:ro
+      - ./freqai_models/CascadeMetaXGB.py:/freqtrade/freqtrade/freqai/prediction_models/CascadeMetaXGB.py:ro
+      - ./strategies_sol/freqaimodels/XGBoostRegressorSOLUniq.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostRegressorSOLUniq.py:ro
+    environment:
+      - TZ=UTC
+    command: >
+      webserver
+      --config /freqtrade/user_data/config_webserver.json
+
+  freqtrade-dryrun:
+    image: freqtrade-ai-freqtrade-freqai:latest
+    container_name: freqtrade-dryrun
+    restart: unless-stopped
+    mem_limit: 4g
+    ports:
+      - "127.0.0.1:8091:8080"
+    volumes:
+      - ./config_dryrun.json:/freqtrade/user_data/config_dryrun.json:ro
+      - ./pairs_33_perp_2021_2022.json:/freqtrade/user_data/pairs_33_perp_2021_2022.json:ro
+      - ./strategies:/freqtrade/user_data/strategies
+      - ./strategies_macross2h_rt:/freqtrade/user_data/strategies_macross2h_rt
+      - ./strategies_macross2h_pf2stl:/freqtrade/user_data/strategies_macross2h_pf2stl
+      - ./strategies_macross:/freqtrade/user_data/strategies_macross
+      - ./strategies_sol:/freqtrade/user_data/strategies_sol
+      - ./strategies_zec:/freqtrade/user_data/strategies_zec
+      - ./strategies_grid:/freqtrade/user_data/strategies_grid
+      - ./freqai_models_macross:/freqtrade/user_data/freqai_models_macross
+      - ./configs:/freqtrade/user_data/configs
+      - ./data:/freqtrade/user_data/data
+      - ./models:/freqtrade/user_data/models
+      - ./logs:/freqtrade/user_data/logs
+      - ./trades:/freqtrade/user_data/trades
+      - ./backtest_results:/freqtrade/user_data/backtest_results
+      - ./analytics:/freqtrade/analytics:ro
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed
+      - ./hyperopts:/freqtrade/user_data/hyperopts
+      - ./freqai_models/XGBoostRegressorMultiTarget.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostRegressorMultiTarget.py:ro
+      - ./freqai_models/XGBoostClassifierSW.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostClassifierSW.py:ro
+      - ./freqai_models/XGBoostDualFamilySW.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostDualFamilySW.py:ro
+      - ./freqai_models/CascadeIchimokuXGB.py:/freqtrade/freqtrade/freqai/prediction_models/CascadeIchimokuXGB.py:ro
+      - ./freqai_models/CascadeMetaXGB.py:/freqtrade/freqtrade/freqai/prediction_models/CascadeMetaXGB.py:ro
+      - ./strategies_sol/freqaimodels/XGBoostRegressorSOLUniq.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostRegressorSOLUniq.py:ro
+    environment:
+      - TZ=UTC
+    command: >
+      trade
+      --config /freqtrade/user_data/config_dryrun.json
+      --strategy MACrossBaseline_2h
+      --strategy-path /freqtrade/user_data/strategies_macross2h_rt
+      --logfile /freqtrade/user_data/logs/freqtrade_dryrun.log
+
+  tensorboard:
+    image: tensorflow/tensorflow:2.18.0
+    container_name: freqai-tensorboard
+    profiles: ["tensorboard"]
+    mem_limit: 2g
+    restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "127.0.0.1:6006:6006"
+    volumes:
+      - ./models:/models:ro
+    command: >
+      tensorboard
+      --logdir /models
+      --port 6006
+      --host 0.0.0.0
+      --reload_interval 600

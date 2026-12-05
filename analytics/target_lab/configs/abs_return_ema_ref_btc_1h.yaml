@@ -1,0 +1,17 @@
+name: abs_return_ema_ref_btc_1h
+userdata_dir: /home/dev/trade/user_data
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+target_module: abs_return_ema_ref
+variants:
+  - name: abs24h_ema20_ref
+    target_params: {horizon: 24, atr_period: 14, clip_pct: 90.0, ema_period: 20}
+  - name: abs24h_ema50_ref
+    target_params: {horizon: 24, atr_period: 14, clip_pct: 90.0, ema_period: 50}
+  - name: abs24h_ema200_ref
+    target_params: {horizon: 24, atr_period: 14, clip_pct: 90.0, ema_period: 200}

@@ -1,0 +1,245 @@
+"""
+MACrossBaseline_4h — базовая стратегия линии MACross БЕЗ машинного обучения.
+
+Назначение: контрольная точка части B программы. Всё, что делает ML-версия сверх этого —
+фильтрация сигналов. Без этих цифр сравнивать ML не с чем.
+
+Логика (1:1 с меткой T40 `analytics/target_lab/targets/ma_cross_outcome.py`):
+  вход   — пересечение EMA10 × EMA50 на закрытом баре; лонг при пересечении снизу вверх,
+           шорт — сверху вниз; исполнение на открытии следующего бара
+  стоп   — 1.5 × ATR14, зафиксированный на баре сигнала
+  тейк   — 3.0 × ATR14 (RR 2:1)
+  время  — принудительный выход через 24 бара (4 суток)
+
+Источник истины паттерна — `signals/_ma_cross_core.py` (копия лабораторного модуля).
+Формулы средних здесь не дублируются.
+
+⚠️ Реализм исполнения: стоп в бэктесте freqtrade проверяется по low/high бара (внутрибарно),
+тейк через `custom_exit` — по закрытию бара. Для внутрибарного тейка прогонять
+с `--timeframe-detail 1h`. Разница между двумя режимами фиксируется в журнале.
+"""
+from __future__ import annotations
+
+import os
+import sys
+from datetime import datetime, timedelta
+from typing import Optional
+
+import numpy as np
+import pandas as pd
+import pandas_ta as ta
+from pandas import DataFrame
+
+from freqtrade.persistence import Trade
+from freqtrade.strategy import IStrategy, stoploss_from_absolute
+
+sys.path.insert(0, os.path.dirname(__file__))
+from signals._ma_cross_core import (  # noqa: E402
+    atr as ma_atr,
+    cross_dir,
+    moving_average,
+    primary_params,
+)
+
+
+class MACrossBaseline_4h(IStrategy):
+    """Крест скользящих средних с ATR-барьерами. Без ML."""
+
+    INTERFACE_VERSION = 3
+    timeframe = "4h"
+    can_short = True
+
+    # выходы полностью управляются кодом стратегии
+    minimal_roi = {"0": 100.0}
+    stoploss = -0.99                 # аварийный предохранитель, рабочий стоп — custom_stoploss
+    use_custom_stoploss = True
+    trailing_stop = False
+
+    process_only_new_candles = True
+    use_exit_signal = True
+    exit_profit_only = False
+    ignore_roi_if_entry_signal = False
+    # 250 баров прогрева: фильтры матрицы M1b опираются на EMA200 и rolling-окна 200.
+    # Единая величина для ВСЕХ прогонов линии — иначе строки матрицы считаются на разных
+    # отрезках и несравнимы (стоимость: бэктест стартует ~2023-02-12 вместо 2023-01-21).
+    startup_candle_count: int = 250
+
+    # ── параметры каркаса (совпадают с параметрами метки T40) ──────────────
+    sl_mult: float = 1.5             # стоп в ATR14
+    tp_mult: float = 3.0             # тейк в ATR14
+    max_bars: int = 24               # временной барьер, баров
+    leverage_value: float = 3.0      # плечо (задано пользователем)
+
+    def leverage(self, pair: str, current_time: datetime, current_rate: float,
+                 proposed_leverage: float, max_leverage: float, entry_tag: Optional[str],
+                 side: str, **kwargs) -> float:
+        """Фиксированное плечо линии."""
+        return min(self.leverage_value, max_leverage)
+
+    def bot_start(self, **kwargs) -> None:
+        """Параметры барьеров из секции `macross` конфига (для матрицы M1)."""
+        cfg = (self.config or {}).get("macross", {})
+        self.sl_mult = float(cfg.get("sl_mult", self.sl_mult))
+        self.tp_mult = float(cfg.get("tp_mult", self.tp_mult))
+        self.max_bars = int(cfg.get("max_bars", self.max_bars))
+
+    def _ma_params(self) -> tuple[int, int, str]:
+        """
+        Параметры средних: секция `macross` конфига перекрывает `PRIMARY`.
+
+        Нужно для матрицы M1 (свип конфигураций средних) — один движок, разные конфиги,
+        без копий стратегии. Без секции в конфиге работает рабочая конфигурация линии.
+        """
+        cfg = (self.config or {}).get("macross", {})
+        short_p, long_p, kind = primary_params()
+        return (int(cfg.get("short", short_p)),
+                int(cfg.get("long", long_p)),
+                str(cfg.get("kind", kind)))
+
+    def populate_indicators(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        """Средние, ATR, направление пересечения и величины для фильтров матрицы M1b."""
+        if dataframe.empty:
+            return dataframe
+        short_p, long_p, kind = self._ma_params()
+        c = dataframe["close"]
+        atr = ma_atr(dataframe)
+        dataframe["atr"] = atr
+        dataframe["cross_dir"] = cross_dir(dataframe, short_p, long_p, kind)
+
+        # ── величины для ручных фильтров (только прошлые и текущий бары) ────
+        adx = ta.adx(dataframe["high"], dataframe["low"], c, length=14)
+        dataframe["adx14"] = adx.iloc[:, 0] if adx is not None and not adx.empty else 0.0
+
+        ema200 = c.ewm(span=200, adjust=False).mean()
+        dataframe["ema200_slope"] = ema200 - ema200.shift(20)
+
+        # Сила креста = СКОРОСТЬ прохождения средних друг через друга, |Δdist| в ATR.
+        # ⚠️ Брать сам |dist| нельзя: на баре пересечения расхождение средних равно нулю
+        # по построению, поэтому условие «|dist| выше своей медианы» не выполняется никогда
+        # (проверено прогоном M1b-R3: 0 сделок). Меру силы несёт приращение, а не уровень.
+        spread_ma = (moving_average(c, short_p, kind) - moving_average(c, long_p, kind))
+        dataframe["dist_atr"] = (spread_ma / atr.replace(0, np.nan)).abs()
+        cross_speed = (spread_ma.diff() / atr.replace(0, np.nan)).abs()
+        dataframe["cross_speed"] = cross_speed
+        dataframe["speed_med200"] = cross_speed.rolling(200, min_periods=100).median()
+
+        # частота крестов = прокси пилы
+        is_cross = (dataframe["cross_dir"] != 0).astype(float)
+        dataframe["ncross50"] = is_cross.rolling(50).sum()
+        dataframe["ncross_med"] = dataframe["ncross50"].rolling(200, min_periods=100).median()
+
+        # Kaufman Efficiency Ratio: направленность рынка против шума
+        net = (c - c.shift(20)).abs()
+        path = c.diff().abs().rolling(20).sum().replace(0, np.nan)
+        dataframe["eff20"] = (net / path).clip(0.0, 1.0)
+
+        # Перцентиль волатильности — фильтр R7. Мотивация из разбора метки T40 (журнал §3.2):
+        # тейк 3×ATR требует большего хода, чем стоп 1.5×ATR, поэтому в нижнем квартиле
+        # волатильности кресты систематически не доходят до тейка (средний исход −0.16R
+        # против +0.23…+0.41R в остальных квартилях).
+        dataframe["vol_pct200"] = (atr / c).rolling(200, min_periods=100).rank(pct=True)
+        return dataframe
+
+    def _entry_filter(self, dataframe: DataFrame) -> pd.Series:
+        """
+        Ручной фильтр входа из матрицы M1b. Задаётся ключом `macross.filter` в конфиге,
+        составные фильтры — через `+` (например `adx20+ema200`).
+
+        Все компоненты используют только закрытые бары. `none` — вход по голому кресту.
+        """
+        spec = str((self.config or {}).get("macross", {}).get("filter", "none")).strip()
+        mask = pd.Series(True, index=dataframe.index)
+        if spec in ("", "none"):
+            return mask
+        cd = dataframe["cross_dir"]
+        for part in spec.split("+"):
+            key = part.strip()
+            if key == "adx20":                       # R1: тренд не мёртвый
+                cond = dataframe["adx14"] > 20
+            elif key == "adx25":                     # R1': более жёсткий порог
+                cond = dataframe["adx14"] > 25
+            elif key == "ema200":                    # R2: согласие со старшим трендом
+                cond = np.sign(dataframe["ema200_slope"]) == np.sign(cd)
+            elif key == "distmed":                   # R3: крест уверенный, не касательный
+                cond = dataframe["cross_speed"] > dataframe["speed_med200"]
+            elif key == "nochop":                    # R4: не пила
+                cond = dataframe["ncross50"] <= dataframe["ncross_med"]
+            elif key == "eff30":                     # R5: рынок направленный
+                cond = dataframe["eff20"] > 0.30
+            elif key == "vol25":                     # R7: не входить в нижнем квартиле волы
+                cond = dataframe["vol_pct200"] > 0.25
+            elif key == "vol40":                     # R7': более жёсткий отсев штиля
+                cond = dataframe["vol_pct200"] > 0.40
+            elif key == "volband":                   # R9: СРЕДНЯЯ зона волатильности
+                # Гипотеза пользователя: высокая вола случайно выносит и на тейк, и на стоп;
+                # низкая при направленном движении чаще доводит до тейка; максимум — в середине.
+                # Границы 0.25/0.75 заданы АПРИОРИ (межквартильный размах), не подбирались.
+                cond = (dataframe["vol_pct200"] > 0.25) & (dataframe["vol_pct200"] < 0.75)
+            elif key == "volband2":                  # R9': более узкая середина
+                cond = (dataframe["vol_pct200"] > 0.20) & (dataframe["vol_pct200"] < 0.60)
+            else:
+                raise ValueError(f"неизвестный фильтр M1b: {key}")
+            mask &= cond.fillna(False)
+        return mask
+
+    def populate_entry_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        """Вход по направлению пересечения, при выполнении ручного фильтра (если задан)."""
+        if dataframe.empty:
+            return dataframe
+        ok = dataframe["atr"].notna() & (dataframe["atr"] > 0) & self._entry_filter(dataframe)
+        dataframe.loc[ok & (dataframe["cross_dir"] > 0), ["enter_long", "enter_tag"]] = (1, "cross_up")
+        dataframe.loc[ok & (dataframe["cross_dir"] < 0), ["enter_short", "enter_tag"]] = (1, "cross_dn")
+        return dataframe
+
+    def populate_exit_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        """Выходов по сигналу нет — только барьеры (см. custom_exit / custom_stoploss)."""
+        return dataframe
+
+    def _entry_atr(self, pair: str, trade: Trade) -> Optional[float]:
+        """ATR14 на баре СИГНАЛА — фиксируется один раз и не пересчитывается по ходу сделки.
+
+        ⚠️ Строго `<` (не `<=`): вход происходит на открытии свечи, следующей за сигнальной,
+        и `open_date_utc` совпадает с датой свечи входа. В бэктесте анализированный датафрейм
+        содержит все свечи, поэтому `<=` вернул бы ATR свечи ВХОДА — посчитанный по её
+        high/low/close, которые в момент входа ещё в будущем (однобарный lookahead в размере
+        барьеров + расхождение с live, где свеча входа ещё не в датафрейме).
+        Метка T40 (`ma_cross_outcome`) использует ATR сигнального бара — паритет обязателен.
+        """
+        df, _ = self.dp.get_analyzed_dataframe(pair, self.timeframe)
+        if df is None or df.empty:
+            return None
+        rows = df.loc[df["date"] < trade.open_date_utc]
+        if rows.empty:
+            return None
+        value = rows.iloc[-1]["atr"]
+        return None if pd.isna(value) or value <= 0 else float(value)
+
+    def custom_stoploss(self, pair: str, trade: Trade, current_time: datetime,
+                        current_rate: float, current_profit: float, after_fill: bool,
+                        **kwargs) -> Optional[float]:
+        """Стоп 1.5×ATR14 от цены входа. При отсутствии данных — None (НЕ 1: иначе зомби-позиция)."""
+        atr_entry = self._entry_atr(pair, trade)
+        if atr_entry is None:
+            return None
+        offset = self.sl_mult * atr_entry
+        stop_price = trade.open_rate + offset if trade.is_short else trade.open_rate - offset
+        return stoploss_from_absolute(
+            stop_price, current_rate, is_short=trade.is_short, leverage=trade.leverage
+        )
+
+    def custom_exit(self, pair: str, trade: Trade, current_time: datetime,
+                    current_rate: float, current_profit: float, **kwargs) -> Optional[str]:
+        """Тейк 3.0×ATR14 и временной барьер 24 бара."""
+        atr_entry = self._entry_atr(pair, trade)
+        if atr_entry is not None:
+            target = self.tp_mult * atr_entry
+            reached = (
+                current_rate <= trade.open_rate - target if trade.is_short
+                else current_rate >= trade.open_rate + target
+            )
+            if reached:
+                return "take_profit"
+        held = current_time - trade.open_date_utc
+        if held >= timedelta(hours=4 * self.max_bars):
+            return "time_barrier"
+        return None

@@ -1,0 +1,41 @@
+name: ema20_h16_btc_features
+userdata_dir: /home/dev/trade/user_data
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+
+# Таргет берём из target_lab.targets — должен быть прогнан в Target Lab
+# и получить вердикт MODEL_LAB
+target:
+  module: ema_distance
+  params:
+    ema_period: 20
+    horizon: 16
+
+# Активные группы фич. Раскомментируй derivatives когда подмешаешь
+# funding_rate / open_interest в df через стратегию.
+groups:
+  - momentum
+  - trend
+  - volatility
+  - volume
+  - time_features
+  - microstructure
+  - regime
+  - returns
+  # - derivatives
+
+# true → PCA+aggregations внутри групп (компактный набор)
+# false → сырые фичи (для случая когда групп мало и нужен полный отбор)
+use_reduced: true
+
+selection:
+  max_nan_ratio: 0.3       # фичи с >30% NaN выкидываются
+  corr_threshold: 0.95     # фичи коррелирующие выше — выкидываются
+  mi_top_n: 30             # топ-N по Mutual Information
+  perm_repeats: 5          # повторы permutation importance
+  perm_splits: 3           # TimeSeriesSplit фолдов
+  final_top_n: 15          # финальный размер набора
+  compute_vif: true

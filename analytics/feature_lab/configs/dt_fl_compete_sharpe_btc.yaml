@@ -1,0 +1,56 @@
+name: dt_fl_compete_sharpe_btc
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# DT первый этап «перебор признаков»: конкурентный отбор ВСЕХ групп Feature Lab
+# против таргета T1 = forward_sharpe h24 (направленный движок DT).
+# Маска ppr_any — стратегия входит на PPR-барах (оцениваем сигнал там, где торгуем).
+# final_top_n=20 = ограничение пользователя «≤20 фич за 1 раз» (effective-N).
+target:
+  module: forward_sharpe
+  params:
+    horizon: 24
+
+mask: ppr_any
+mask_diagnostic: dual
+
+groups:
+  - volatility
+  - volume
+  - trend
+  - momentum
+  - regime
+  - returns
+  - divergence
+  - macd_extended
+  - ichimoku
+  - microstructure
+  - smart_money
+  - speed
+  - sequence_patterns
+  - swing_position
+  - impulse
+  - prediction_proxy
+  - time_features
+  - multi_timeframe
+  - levels
+  - derivatives
+  - strategy_metrics
+  - inter_pair_indices
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.90
+  mi_top_n: 50
+  perm_repeats: 5
+  perm_splits: 3
+  final_top_n: 20
+  vif_filter: true
+  vif_threshold: 10.0
+  compute_vif: true

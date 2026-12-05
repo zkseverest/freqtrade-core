@@ -1,0 +1,38 @@
+# Трек ZEC на 2h, шаг 3в (решение пользователя 11.09.2026): третья пара наборов — отбор НА ТОЙ ЖЕ
+# МЕТКЕ, на которой голова обучается в движке.
+# Голова «тейк»: бинарная метка `ma_cross_outcome` mode tp_first — 1, если тейк 6 ATR задет раньше
+# стопа 3 ATR в пределах 24 свечей (48 ч = метке головы), иначе 0; 1:1 с `_build_heads`.
+# Положительных ≈ 10.6 % крестов (§27.7 п.2) — метка редкая, отбор на ~110 единицах из 1058.
+# Ёмкость 15 = ETH-15. Признаки с MA_CROSS_PRIMARY=5/20/ema. Окно отбора = IS 2022–2025.
+name: zec2h_e520_tpB15_h24
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ZEC/USDT:USDT
+timeframe: 2h
+candle_type: futures
+timerange: 20220101-20260101
+
+target:
+  module: ma_cross_outcome
+  params: {horizon: 24, sl_mult: 3.0, tp_mult: 6.0, mode: tp_first, short: 5, long: 20, kind: ema}
+
+mask: ma_cross_e5_20_any
+mask_diagnostic: dual
+
+groups:
+  - ma_geometry
+  - ma_geometry_ext
+  - ma_cross_context
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.35
+  corr_threshold: 0.90
+  mi_top_n: 60
+  perm_repeats: 5
+  perm_splits: 3
+  perm_min_samples: 150
+  final_top_n: 15
+  vif_filter: true
+  vif_threshold: 10.0

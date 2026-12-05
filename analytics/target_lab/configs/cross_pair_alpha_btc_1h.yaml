@@ -1,0 +1,17 @@
+name: cross_pair_alpha_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+fee: 0.0005
+
+# T20: Cross-Pair Alpha — относительная доходность пары vs BTC.
+# Здесь pair=BTC, benchmark=BTC → ВЫРОЖДЕННЫЙ СЛУЧАЙ (target ≡ 0,
+# sanity-check формулы, не полноценный прогон).
+target_module: cross_pair_alpha
+
+variants:
+  - name: h24_degenerate
+    target_params: {horizon: 24, userdata_dir: /home/dev/trade/user-data-ai, benchmark: "BTC/USDT:USDT", exchange: binance, timeframe: "1h", candle_type: futures, timerange: "20250101-20260101"}

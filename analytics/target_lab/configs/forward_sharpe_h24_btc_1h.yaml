@@ -1,0 +1,17 @@
+name: fwd_sharpe_h24_btc_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+# T13: Forward Sharpe h=24 — коэффициент Шарпа следующих 24 часов
+# Гипотеза: непрерывный [-5,+5] — «насколько качественным будет long/short на 24h»
+# Тестируется как базовый таргет для исследования группы smart_money
+target_module: forward_sharpe
+
+variants:
+  - name: h24
+    target_params: {horizon: 24}

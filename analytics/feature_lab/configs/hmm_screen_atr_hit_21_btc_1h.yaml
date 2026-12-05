@@ -1,0 +1,33 @@
+name: hmm_screen_atr_hit_21_btc
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# Визуальная проверка HMM-фич на боевом барьерном таргете.
+# ⚠️ C1 (global fit, leak) — см. feature_lab/features/hmm.py. Цель — графики
+#    (hexbin фича↔таргет, MI-vs-perm), а не прод-готовность.
+target:
+  module: atr_hit_21
+  params:
+    horizon: 24
+    TP_K: 2.0
+    SL_K: 1.0
+    atr_period: 14
+
+groups:
+  - hmm
+
+use_reduced: false   # сырые HMM-фичи без PCA
+mask: always_on      # Stage 1 — все бары
+
+selection:
+  max_nan_ratio: 0.3
+  corr_threshold: 0.95
+  mi_top_n: 16
+  perm_repeats: 3
+  perm_splits: 2
+  final_top_n: 16
+  compute_vif: true

@@ -1,0 +1,26 @@
+# Бриф MACross2h Tier4 v3.2 §14.1 (блок P) — OP mae36 для таблицы контраста рядом с BNB / ADA (mae12 OP — v3.1 `t4v31_op_engine`).
+# Запуск — VPS-2, docker, env MA_CROSS_PRIMARY=10/40/ema, cwd = analytics:
+#   python -m target_lab._t4v31_op_engine --config target_lab/configs/t4v32_op_engine.yaml --mode f3e,wfe
+name: t4v32_op_engine
+data: /home/dev/trade/user-data-ai/data/binance/futures/OP_USDT_USDT-2h-futures.feather
+ma_cross_primary: 10/40/ema
+is_start: "2022-01-01"
+is_end: "2026-01-01"
+oos_ref_end: "2026-10-01"
+wf_anchor: "2023-07-01"
+groups: [ma_geometry, ma_geometry_ext, ma_cross_context]
+frame: {sl_mult: 3.0, tp_mult: 6.0, max_bars: 48, timeframe_minutes: 120}
+trades_glob: /bt/t4v2r_op_base_{year}.zip
+trade_years: [2023, 2024, 2025, 2026]
+out_dir: runs/target_lab/t4v32_op
+fl_runs: runs/feature_lab
+fl_sets: [t4_op_mae36]
+label_fl_set: {mae36: t4_op_mae36}
+label_engine_cols: {mae36: {engine_id: t4v2a_op_mae36, head: "&-mae"}}
+
+labels:
+  - {name: mae36, module: ma_cross_quality, dir: native, better: high, negate: true, params: {horizon: 36, mode: mae, cost_frac: 0.0012, clip: 8.0}}
+
+r0:
+  engine_cfg_dir: /home/dev/trade/user-data-ai/configs/pairs/m2h
+  heads: []

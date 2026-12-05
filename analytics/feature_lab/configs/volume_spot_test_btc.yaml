@@ -1,0 +1,27 @@
+name: volume_spot_test_btc
+userdata_dir: /home/dev/trade/user-data-ai
+spot_userdata_dir: /home/dev/trade/user_data
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20250101-20260101
+
+# Тест группы volume со спот-объёмом перп-пары.
+target:
+  module: atr_hit_21
+  params:
+    horizon: 12
+    TP_K: 2.0
+    SL_K: 1.0
+    atr_period: 14
+
+mask: always_on
+
+groups:
+  - volume
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.35

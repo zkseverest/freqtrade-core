@@ -1,0 +1,28 @@
+# Матрица M2 — скрин таргетов линии MACross (ETH perp 4h, ТОЛЬКО ETH).
+# ⚠️ Гейт ветки — НЕ этот прогон, а условный скрин на барах креста (`_macross_eventlab.py`,
+# forward MODEL-IC + shuffle-пол + тавтология-батарея по дисциплине screen_v2).
+# Этот конфиг даёт Oracle/Tradability/WR по вариантам — вспомогательная картина, не вердикт.
+# Окно = ТОЛЬКО IS. OOS 2026-01+ в подборе вариантов не участвует.
+name: ma_cross_eth_4h_quality
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 4h
+candle_type: futures
+timerange: 20230101-20260101
+fee: 0.0006                       # консервативно: 0.06%/сторона = 0.12% round-trip
+
+mask: ma_cross_any                # та же маска, что в Feature Lab и в populate_entry_trend
+
+target_module: ma_cross_quality
+variants:
+  - name: quality_l05_h24
+    target_params: {horizon: 24, lam: 0.5, mode: quality}
+  - name: quality_l10_h24         # двойной барьер со снятым знаком: MFE − MAE
+    target_params: {horizon: 24, lam: 1.0, mode: quality}
+  - name: quality_l20_h24
+    target_params: {horizon: 24, lam: 2.0, mode: quality}
+  - name: mfe_h24                 # голова 1 двойного барьера
+    target_params: {horizon: 24, mode: mfe}
+  - name: mae_h24                 # голова 2 двойного барьера
+    target_params: {horizon: 24, mode: mae}

@@ -1,0 +1,30 @@
+# Бриф MACross2h Tier4 v3.2 §14.1 (блок P) — контраст навыка MAE: BNB (эшелон 3, mae36 c25 — К3 98 %), стенд в режиме движка `_t4v31_op_engine.py`.
+# Каркас BNB = конфиг движка `t3p3_bnb_mae36_c25` (EMA 8/34, стоп 3, тейк 4, барьер 96); структура обучения = OP (365 / 30, вес ×30, 85 / 15, XGB 400 / 0.02 / 6 / mcw 10).
+# Запуск — VPS-2, docker, env MA_CROSS_PRIMARY=8/34/ema, cwd = analytics:
+#   python -m target_lab._t4v31_op_engine --config target_lab/configs/t4v32_bnb_engine.yaml --mode r0|f3e,wfe
+name: t4v32_bnb_engine
+data: /home/dev/trade/user-data-ai/data/binance/futures/BNB_USDT_USDT-2h-futures.feather
+ma_cross_primary: 8/34/ema
+is_start: "2022-01-01"
+is_end: "2026-01-01"
+oos_ref_end: "2026-10-01"
+wf_anchor: "2023-07-01"     # первое окно — как у OP (одинаковые годы для сравнения); непрерывный прогон R0 — с того же дня
+groups: [ma_geometry, ma_geometry_ext, ma_cross_context]
+frame: {sl_mult: 3.0, tp_mult: 4.0, max_bars: 96, timeframe_minutes: 120}
+trades_glob: /bt/t3p1_bnb_e8_34_s3t4_h96_{year}.zip          # база без ML каркаса BNB эшелона 3 по годам
+trade_years: [2023, 2024, 2025, 2026]
+out_dir: runs/target_lab/t4v32_bnb
+fl_runs: runs/feature_lab
+fl_sets: [t3_bnb_mae36, t3_bnb_mae12]
+label_fl_set: {mae36: t3_bnb_mae36, mae12: t3_bnb_mae12}
+label_engine_cols: {mae36: {engine_id: t3p3_bnb_mae36_c25, head: "&-mae"}}   # набор головы эшелона 3 = набор лаборатории (проверка в стенде)
+
+labels:
+  - {name: mae36, module: ma_cross_quality, dir: native, better: high, negate: true, params: {horizon: 36, mode: mae, cost_frac: 0.0012, clip: 8.0, short: 8, long: 34, kind: ema}}
+  - {name: mae12, module: ma_cross_quality, dir: native, better: high, negate: true, params: {horizon: 12, mode: mae, cost_frac: 0.0012, clip: 8.0, short: 8, long: 34, kind: ema}}
+
+r0:
+  models_dir: /m
+  engine_cfg_dir: /home/dev/trade/user-data-ai/configs/pairs/m2h
+  heads:
+    - {engine_id: t4v32a_bnb_mae36, head: "&-mae", label: {name: mae36, module: ma_cross_quality, dir: native, negate: true, params: {horizon: 36, mode: mae, cost_frac: 0.0012, clip: 8.0, short: 8, long: 34, kind: ema}}}

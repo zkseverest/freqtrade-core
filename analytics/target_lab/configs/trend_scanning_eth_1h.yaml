@@ -1,0 +1,20 @@
+# T28 trend_scanning (де Прадо, адаптивный горизонт) — ETH 1h, варианты сетки окон.
+# Создан 2026-07-06 (RECOMMENDATIONS_2026-07-06 §3.2). Гейт — screen_v2 (naive-скрин НЕ гейт);
+# этот конфиг — для вариантных прогонов target_lab.cli (сетки/clip) ПОСЛЕ прохождения скрина.
+name: trend_scanning_eth_1h
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ETH/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260630
+fee: 0.0005
+
+target_module: trend_scanning
+variants:
+  - name: scan_8_48_s8          # дефолт модуля (смоук 2026-07-06: corr traj_slope 0.32)
+    target_params: {horizon: 48, hmin: 8, step: 8, clip: 15.0}
+  - name: scan_4_24_s4          # короткая сетка (интрадей, под тайм-экзит ≤24h)
+    target_params: {horizon: 24, hmin: 4, step: 4, clip: 15.0}
+  - name: scan_12_96_s12        # длинная сетка (свинг 0.5–4 дня)
+    target_params: {horizon: 96, hmin: 12, step: 12, clip: 15.0}

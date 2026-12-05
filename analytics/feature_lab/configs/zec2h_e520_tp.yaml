@@ -1,0 +1,40 @@
+# Трек ZEC на 2h, шаг 3: пар-специфичный набор под ГОЛОВУ «тейк» (&-tp).
+# Уточнение пользователя 10.09.2026: наборы двух голов не совпадают — каждый отбирается
+# под свою метку, совпадает только ИСТОЧНИК (ETH или пар-специфичный).
+# Парный набор под голову «стоп» уже есть — `zec2h_e520_own` (22 признака, 10.09).
+# Метка здесь: MFE в ATR (ход в свою сторону) на кресте ema5/20 — та же конструкция шага 1
+# без трейлов: стоп 3 / тейк 6 ATR14, горизонт 36 свечей (72 ч), как у sl-набора.
+# Признаки считаются с MA_CROSS_PRIMARY=5/20/ema (переменная окружения при запуске).
+# Окно отбора = только IS 2022-01 … 2026-01; 2026 в отборе не участвует.
+name: zec2h_e520_tp
+userdata_dir: /home/dev/trade/user-data-ai
+exchange: binance
+pair: ZEC/USDT:USDT
+timeframe: 2h
+candle_type: futures
+timerange: 20220101-20260101
+
+target:
+  module: ma_cross_quality
+  params: {horizon: 36, mode: mfe, short: 5, long: 20, kind: ema}
+
+mask: ma_cross_e5_20_any
+mask_diagnostic: dual
+
+groups:
+  - ma_geometry
+  - ma_geometry_ext
+  - ma_cross_context
+
+use_reduced: false
+
+selection:
+  max_nan_ratio: 0.35
+  corr_threshold: 0.90
+  mi_top_n: 60
+  perm_repeats: 5
+  perm_splits: 3
+  perm_min_samples: 150
+  final_top_n: 45
+  vif_filter: true
+  vif_threshold: 10.0

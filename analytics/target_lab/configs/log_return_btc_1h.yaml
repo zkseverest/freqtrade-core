@@ -1,0 +1,19 @@
+name: log_return_btc_1h
+userdata_dir: /home/dev/trade/user_data
+exchange: binance
+pair: BTC/USDT:USDT
+timeframe: 1h
+candle_type: futures
+timerange: 20240101-20260101
+fee: 0.0005
+
+target_module: log_return
+variants:
+  - name: h6
+    target_params: {horizon: 6}
+  - name: h8
+    target_params: {horizon: 8}
+  - name: h12
+    target_params: {horizon: 12}
+  - name: h24
+    target_params: {horizon: 24}
