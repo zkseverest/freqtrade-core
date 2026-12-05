@@ -1,29 +1,52 @@
 services:
-  freqtrade-webserver:
+  freqtrade-freqai:
     image: freqtrade-ai-freqtrade-freqai:latest
     build: .
-    container_name: freqtrade-webserver
+    container_name: freqtrade-freqai
     restart: unless-stopped
-    mem_limit: 8g
+    mem_limit: 10g
     ports:
       - "127.0.0.1:8090:8080"
     volumes:
       - ./config_webserver.json:/freqtrade/user_data/config_webserver.json:ro
+      - ./config_viewer.json:/freqtrade/user_data/config_viewer.json:ro
       - ./pairs_33_perp_2021_2022.json:/freqtrade/user_data/pairs_33_perp_2021_2022.json:ro
       - ./strategies:/freqtrade/user_data/strategies
-      - ./strategies_macross2h_rt:/freqtrade/user_data/strategies_macross2h_rt
-      - ./strategies_macross2h_pf2stl:/freqtrade/user_data/strategies_macross2h_pf2stl
+      - ./strategies_extrema:/freqtrade/user_data/strategies_extrema
+      - ./strategies_grid:/freqtrade/user_data/strategies_grid
+      - ./strategies_gs:/freqtrade/user_data/strategies_gs
+      - ./strategies_gv:/freqtrade/user_data/strategies_gv
+      - ./strategies_ici:/freqtrade/user_data/strategies_ici
+      - ./strategies_jks:/freqtrade/user_data/strategies_jks
       - ./strategies_macross:/freqtrade/user_data/strategies_macross
+      - ./strategies_macross2h:/freqtrade/user_data/strategies_macross2h
+      - ./strategies_macross2h_d:/freqtrade/user_data/strategies_macross2h_d
+      - ./strategies_macross2h_ds:/freqtrade/user_data/strategies_macross2h_ds
+      - ./strategies_macross2h_lev:/freqtrade/user_data/strategies_macross2h_lev
+      - ./strategies_macross2h_mt:/freqtrade/user_data/strategies_macross2h_mt
+      - ./strategies_macross2h_pf:/freqtrade/user_data/strategies_macross2h_pf
+      - ./strategies_macross2h_pf2:/freqtrade/user_data/strategies_macross2h_pf2
+      - ./strategies_macross2h_pf2st:/freqtrade/user_data/strategies_macross2h_pf2st
+      - ./strategies_macross2h_pf2stl:/freqtrade/user_data/strategies_macross2h_pf2stl
+      - ./strategies_macross2h_pf_lev:/freqtrade/user_data/strategies_macross2h_pf_lev
+      - ./strategies_macross2h_rt:/freqtrade/user_data/strategies_macross2h_rt
+      - ./strategies_macross2h_x6:/freqtrade/user_data/strategies_macross2h_x6
+      - ./strategies_macross2h_zst:/freqtrade/user_data/strategies_macross2h_zst
+      - ./strategies_macross2h_zst3:/freqtrade/user_data/strategies_macross2h_zst3
+      - ./strategies_snap:/freqtrade/user_data/strategies_snap
       - ./strategies_sol:/freqtrade/user_data/strategies_sol
       - ./strategies_zec:/freqtrade/user_data/strategies_zec
-      - ./strategies_grid:/freqtrade/user_data/strategies_grid
       - ./freqai_models_macross:/freqtrade/user_data/freqai_models_macross
+      - ./freqai_models_macross2h:/freqtrade/user_data/freqai_models_macross2h
+      - ./freqai_models_macross2h_mt:/freqtrade/user_data/freqai_models_macross2h_mt
+      - ./freqai_models_macross2h_pf:/freqtrade/user_data/freqai_models_macross2h_pf
       - ./configs:/freqtrade/user_data/configs
       - ./data:/freqtrade/user_data/data
       - ./models:/freqtrade/user_data/models
       - ./logs:/freqtrade/user_data/logs
       - ./trades:/freqtrade/user_data/trades
       - ./backtest_results:/freqtrade/user_data/backtest_results
+      - ./scripts:/freqtrade/user_data/scripts
       - ./analytics:/freqtrade/analytics:ro
       - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed
       - ./hyperopts:/freqtrade/user_data/hyperopts
@@ -33,6 +56,8 @@ services:
       - ./freqai_models/CascadeIchimokuXGB.py:/freqtrade/freqtrade/freqai/prediction_models/CascadeIchimokuXGB.py:ro
       - ./freqai_models/CascadeMetaXGB.py:/freqtrade/freqtrade/freqai/prediction_models/CascadeMetaXGB.py:ro
       - ./strategies_sol/freqaimodels/XGBoostRegressorSOLUniq.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostRegressorSOLUniq.py:ro
+      - ./freqai_models_macross2h_pf/XGBoostMultiMACross.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostMultiMACross.py:ro
+      - ./freqai_models_macross2h_pf/XGBoostRegressorMACross.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostRegressorMACross.py:ro
     environment:
       - TZ=UTC
     command: >
@@ -49,29 +74,21 @@ services:
     volumes:
       - ./config_dryrun.json:/freqtrade/user_data/config_dryrun.json:ro
       - ./pairs_33_perp_2021_2022.json:/freqtrade/user_data/pairs_33_perp_2021_2022.json:ro
-      - ./strategies:/freqtrade/user_data/strategies
-      - ./strategies_macross2h_rt:/freqtrade/user_data/strategies_macross2h_rt
-      - ./strategies_macross2h_pf2stl:/freqtrade/user_data/strategies_macross2h_pf2stl
-      - ./strategies_macross:/freqtrade/user_data/strategies_macross
-      - ./strategies_sol:/freqtrade/user_data/strategies_sol
-      - ./strategies_zec:/freqtrade/user_data/strategies_zec
-      - ./strategies_grid:/freqtrade/user_data/strategies_grid
-      - ./freqai_models_macross:/freqtrade/user_data/freqai_models_macross
-      - ./configs:/freqtrade/user_data/configs
+      - ./strategies:/freqtrade/user_data/strategies:ro
+      - ./strategies_macross2h_rt:/freqtrade/user_data/strategies_macross2h_rt:ro
+      - ./strategies_macross2h_pf2stl:/freqtrade/user_data/strategies_macross2h_pf2stl:ro
+      - ./freqai_models_macross2h_pf:/freqtrade/user_data/freqai_models_macross2h_pf:ro
+      - ./configs:/freqtrade/user_data/configs:ro
       - ./data:/freqtrade/user_data/data
       - ./models:/freqtrade/user_data/models
       - ./logs:/freqtrade/user_data/logs
       - ./trades:/freqtrade/user_data/trades
-      - ./backtest_results:/freqtrade/user_data/backtest_results
+      - ./backtest_results:/freqtrade/user_data/backtest_results:ro
       - ./analytics:/freqtrade/analytics:ro
-      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed
-      - ./hyperopts:/freqtrade/user_data/hyperopts
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
       - ./freqai_models/XGBoostRegressorMultiTarget.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostRegressorMultiTarget.py:ro
-      - ./freqai_models/XGBoostClassifierSW.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostClassifierSW.py:ro
-      - ./freqai_models/XGBoostDualFamilySW.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostDualFamilySW.py:ro
-      - ./freqai_models/CascadeIchimokuXGB.py:/freqtrade/freqtrade/freqai/prediction_models/CascadeIchimokuXGB.py:ro
-      - ./freqai_models/CascadeMetaXGB.py:/freqtrade/freqtrade/freqai/prediction_models/CascadeMetaXGB.py:ro
-      - ./strategies_sol/freqaimodels/XGBoostRegressorSOLUniq.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostRegressorSOLUniq.py:ro
+      - ./freqai_models_macross2h_pf/XGBoostMultiMACross.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostMultiMACross.py:ro
+      - ./freqai_models_macross2h_pf/XGBoostRegressorMACross.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostRegressorMACross.py:ro
     environment:
       - TZ=UTC
     command: >
