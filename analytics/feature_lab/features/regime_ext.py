@@ -36,6 +36,12 @@ GROUP = "regime_ext"
 _BPD = 12                     # баров в сутках (2h); группа используется на 2h — для других ТФ окна в днях пересчитать
 
 
+def set_bpd(bars_per_day: int) -> None:
+    """Баров в сутках для окон в днях (MR-Range M, 4h-трек 01.10.2026: 4h → 6). По умолчанию 12 (2h) — поведение прежнее, бит-в-бит."""
+    global _BPD
+    _BPD = int(bars_per_day)
+
+
 def _atr(df: pd.DataFrame, length: int) -> pd.Series:
     prev = df["close"].shift(1)
     tr = pd.concat([df["high"] - df["low"], (df["high"] - prev).abs(), (df["low"] - prev).abs()], axis=1).max(axis=1)

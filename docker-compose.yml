@@ -18,6 +18,7 @@ services:
       - ./strategies_gv:/freqtrade/user_data/strategies_gv
       - ./strategies_ici:/freqtrade/user_data/strategies_ici
       - ./strategies_jks:/freqtrade/user_data/strategies_jks
+      - ./strategies_mr:/freqtrade/user_data/strategies_mr
       - ./strategies_macross:/freqtrade/user_data/strategies_macross
       - ./strategies_macross2h:/freqtrade/user_data/strategies_macross2h
       - ./strategies_macross2h_d:/freqtrade/user_data/strategies_macross2h_d
@@ -118,3 +119,78 @@ services:
       --port 6006
       --host 0.0.0.0
       --reload_interval 600
+
+  freqtrade-bot41:
+    image: freqtrade-ai-freqtrade-freqai:latest
+    container_name: freqtrade-bot41
+    restart: unless-stopped
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:8092:8080"
+    volumes:
+      - ./config_dryrun_bot41.json:/freqtrade/user_data/config_dryrun_bot41.json:ro
+      - ./strategies_mr:/freqtrade/user_data/strategies_mr:ro
+      - ./analytics:/freqtrade/analytics:ro
+      - ./data:/freqtrade/user_data/data:ro
+      - ./trades:/freqtrade/user_data/trades
+      - ./logs:/freqtrade/user_data/logs
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
+    environment:
+      - TZ=UTC
+      - PYTHONPATH=/freqtrade:/freqtrade/analytics
+    command: >
+      trade
+      --config /freqtrade/user_data/config_dryrun_bot41.json
+      --strategy MRRangeBaseline
+      --strategy-path /freqtrade/user_data/strategies_mr
+      --logfile /freqtrade/user_data/logs/freqtrade_bot41.log
+
+  freqtrade-bot42:
+    image: freqtrade-ai-freqtrade-freqai:latest
+    container_name: freqtrade-bot42
+    restart: unless-stopped
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:8093:8080"
+    volumes:
+      - ./config_dryrun_bot42.json:/freqtrade/user_data/config_dryrun_bot42.json:ro
+      - ./strategies_mr:/freqtrade/user_data/strategies_mr:ro
+      - ./analytics:/freqtrade/analytics:ro
+      - ./data:/freqtrade/user_data/data:ro
+      - ./trades:/freqtrade/user_data/trades
+      - ./logs:/freqtrade/user_data/logs
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
+    environment:
+      - TZ=UTC
+      - PYTHONPATH=/freqtrade:/freqtrade/analytics
+    command: >
+      trade
+      --config /freqtrade/user_data/config_dryrun_bot42.json
+      --strategy MRRangeATRq
+      --strategy-path /freqtrade/user_data/strategies_mr
+      --logfile /freqtrade/user_data/logs/freqtrade_bot42.log
+
+  freqtrade-bot43:
+    image: freqtrade-ai-freqtrade-freqai:latest
+    container_name: freqtrade-bot43
+    restart: unless-stopped
+    mem_limit: 3g
+    ports:
+      - "127.0.0.1:8094:8080"
+    volumes:
+      - ./config_dryrun_bot43.json:/freqtrade/user_data/config_dryrun_bot43.json:ro
+      - ./strategies_mr:/freqtrade/user_data/strategies_mr:ro
+      - ./analytics:/freqtrade/analytics:ro
+      - ./data:/freqtrade/user_data/data:ro
+      - ./trades:/freqtrade/user_data/trades
+      - ./logs:/freqtrade/user_data/logs
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
+    environment:
+      - TZ=UTC
+      - PYTHONPATH=/freqtrade:/freqtrade/analytics
+    command: >
+      trade
+      --config /freqtrade/user_data/config_dryrun_bot43.json
+      --strategy MRRangePooled
+      --strategy-path /freqtrade/user_data/strategies_mr
+      --logfile /freqtrade/user_data/logs/freqtrade_bot43.log
