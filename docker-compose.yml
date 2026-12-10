@@ -197,3 +197,175 @@ services:
       --strategy MRRangePooled
       --strategy-path /freqtrade/user_data/strategies_mr
       --logfile /freqtrade/user_data/logs/freqtrade_bot43.log
+
+  # ── MACross dry-run боты, восстановленные 10.12.2026 (ВПС3 до уничтожения), октябрьский образ 2026.8 (бит-в-бит с бэктестами) ──
+
+  freqtrade-bot47:
+    image: freqtrade-ai-oct:2026.8
+    container_name: freqtrade-bot47
+    restart: unless-stopped
+    mem_limit: 1500m
+    ports:
+      - "127.0.0.1:8095:8080"
+    volumes:
+      - ./bots_m2h/bot47/config.json:/freqtrade/user_data/config.json:ro
+      - ./bots_m2h/bot47/strategies:/freqtrade/user_data/strategies:ro
+      - ./bots_m2h/bot47/data:/freqtrade/user_data/data
+      - ./bots_m2h/bot47/models:/freqtrade/user_data/models
+      - ./trades:/freqtrade/user_data/trades
+      - ./logs:/freqtrade/user_data/logs
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
+      - ./bots_m2h/bot47/configs:/freqtrade/user_data/configs:ro
+    environment:
+      - TZ=UTC
+    command: >
+      trade --config /freqtrade/user_data/config.json --strategy MACrossBaseline_2h --strategy-path /freqtrade/user_data/strategies --logfile /freqtrade/user_data/logs/freqtrade_bot47.log
+
+  freqtrade-bot48:
+    image: freqtrade-ai-oct:2026.8
+    container_name: freqtrade-bot48
+    restart: unless-stopped
+    mem_limit: 3g
+    ports:
+      - "127.0.0.1:8096:8080"
+    volumes:
+      - ./bots_m2h/bot48/config.json:/freqtrade/user_data/config.json:ro
+      - ./bots_m2h/bot48/strategies:/freqtrade/user_data/strategies:ro
+      - ./bots_m2h/bot48/data:/freqtrade/user_data/data
+      - ./bots_m2h/bot48/models:/freqtrade/user_data/models
+      - ./trades:/freqtrade/user_data/trades
+      - ./logs:/freqtrade/user_data/logs
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
+      - ./bots_m2h/bot48/configs:/freqtrade/user_data/configs:ro
+      - ./freqai_models_macross2h_pf/XGBoostMultiMACross.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostMultiMACross.py:ro
+    environment:
+      - TZ=UTC
+    command: >
+      trade --config /freqtrade/user_data/config.json --strategy MACrossFreqAI_2h --strategy-path /freqtrade/user_data/strategies --freqaimodel XGBoostMultiMACross --logfile /freqtrade/user_data/logs/freqtrade_bot48.log
+
+  freqtrade-bot49:
+    image: freqtrade-ai-oct:2026.8
+    container_name: freqtrade-bot49
+    restart: unless-stopped
+    mem_limit: 3g
+    ports:
+      - "127.0.0.1:8097:8080"
+    volumes:
+      - ./bots_m2h/bot49/config.json:/freqtrade/user_data/config.json:ro
+      - ./bots_m2h/bot49/strategies:/freqtrade/user_data/strategies:ro
+      - ./bots_m2h/bot49/data:/freqtrade/user_data/data
+      - ./bots_m2h/bot49/models:/freqtrade/user_data/models
+      - ./trades:/freqtrade/user_data/trades
+      - ./logs:/freqtrade/user_data/logs
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
+      - ./bots_m2h/bot49/configs:/freqtrade/user_data/configs:ro
+      - ./freqai_models_macross2h_pf/XGBoostMultiMACross.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostMultiMACross.py:ro
+    environment:
+      - TZ=UTC
+    command: >
+      trade --config /freqtrade/user_data/config.json --strategy MACrossFreqAI_2h --strategy-path /freqtrade/user_data/strategies --freqaimodel XGBoostMultiMACross --logfile /freqtrade/user_data/logs/freqtrade_bot49.log
+
+  freqtrade-bot36:
+    image: freqtrade-ai-oct:2026.8
+    container_name: freqtrade-bot36
+    restart: unless-stopped
+    mem_limit: 1500m
+    ports:
+      - "127.0.0.1:8098:8080"
+    volumes:
+      - ./bots_m2h/bot36/config.json:/freqtrade/user_data/config.json:ro
+      - ./bots_m2h/bot36/strategies:/freqtrade/user_data/strategies:ro
+      - ./bots_m2h/bot36/data:/freqtrade/user_data/data
+      - ./bots_m2h/bot36/models:/freqtrade/user_data/models
+      - ./trades:/freqtrade/user_data/trades
+      - ./logs:/freqtrade/user_data/logs
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
+      - ./bots_m2h/bot36/freqaimodels:/freqtrade/user_data/freqaimodels:ro
+    environment:
+      - TZ=UTC
+    command: >
+      trade --config /freqtrade/user_data/config.json --strategy MACrossFreqAI_2h --strategy-path /freqtrade/user_data/strategies --freqaimodel XGBoostMultiMACross --freqaimodel-path /freqtrade/user_data/freqaimodels --logfile /freqtrade/user_data/logs/freqtrade_bot36.log
+
+  freqtrade-bot37:
+    image: freqtrade-ai-oct:2026.8
+    container_name: freqtrade-bot37
+    restart: unless-stopped
+    mem_limit: 1500m
+    ports:
+      - "127.0.0.1:8099:8080"
+    volumes:
+      - ./bots_m2h/bot37/config.json:/freqtrade/user_data/config.json:ro
+      - ./bots_m2h/bot37/strategies:/freqtrade/user_data/strategies:ro
+      - ./bots_m2h/bot37/data:/freqtrade/user_data/data
+      - ./bots_m2h/bot37/models:/freqtrade/user_data/models
+      - ./trades:/freqtrade/user_data/trades
+      - ./logs:/freqtrade/user_data/logs
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
+      - ./bots_m2h/bot37/freqaimodels:/freqtrade/user_data/freqaimodels:ro
+    environment:
+      - TZ=UTC
+    command: >
+      trade --config /freqtrade/user_data/config.json --strategy MACrossFreqAI_2h --strategy-path /freqtrade/user_data/strategies --freqaimodel XGBoostMultiMACross --freqaimodel-path /freqtrade/user_data/freqaimodels --logfile /freqtrade/user_data/logs/freqtrade_bot37.log
+
+  freqtrade-bot38:
+    image: freqtrade-ai-oct:2026.8
+    container_name: freqtrade-bot38
+    restart: unless-stopped
+    mem_limit: 1500m
+    ports:
+      - "127.0.0.1:8100:8080"
+    volumes:
+      - ./bots_m2h/bot38/config.json:/freqtrade/user_data/config.json:ro
+      - ./bots_m2h/bot38/strategies:/freqtrade/user_data/strategies:ro
+      - ./bots_m2h/bot38/data:/freqtrade/user_data/data
+      - ./bots_m2h/bot38/models:/freqtrade/user_data/models
+      - ./trades:/freqtrade/user_data/trades
+      - ./logs:/freqtrade/user_data/logs
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
+      - ./bots_m2h/bot38/freqaimodels:/freqtrade/user_data/freqaimodels:ro
+    environment:
+      - TZ=UTC
+    command: >
+      trade --config /freqtrade/user_data/config.json --strategy MACrossFreqAI_2h --strategy-path /freqtrade/user_data/strategies --freqaimodel XGBoostMultiMACross --freqaimodel-path /freqtrade/user_data/freqaimodels --logfile /freqtrade/user_data/logs/freqtrade_bot38.log
+
+  freqtrade-bot39:
+    image: freqtrade-ai-oct:2026.8
+    container_name: freqtrade-bot39
+    restart: unless-stopped
+    mem_limit: 1500m
+    ports:
+      - "127.0.0.1:8101:8080"
+    volumes:
+      - ./bots_m2h/bot39/config.json:/freqtrade/user_data/config.json:ro
+      - ./bots_m2h/bot39/strategies:/freqtrade/user_data/strategies:ro
+      - ./bots_m2h/bot39/data:/freqtrade/user_data/data
+      - ./bots_m2h/bot39/models:/freqtrade/user_data/models
+      - ./trades:/freqtrade/user_data/trades
+      - ./logs:/freqtrade/user_data/logs
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
+      - ./bots_m2h/bot39/freqaimodels:/freqtrade/user_data/freqaimodels:ro
+    environment:
+      - TZ=UTC
+    command: >
+      trade --config /freqtrade/user_data/config.json --strategy MACrossFreqAI_2h --strategy-path /freqtrade/user_data/strategies --freqaimodel XGBoostMultiMACross --freqaimodel-path /freqtrade/user_data/freqaimodels --logfile /freqtrade/user_data/logs/freqtrade_bot39.log
+
+  freqtrade-bot40:
+    image: freqtrade-ai-oct:2026.8
+    container_name: freqtrade-bot40
+    restart: unless-stopped
+    mem_limit: 1500m
+    ports:
+      - "127.0.0.1:8102:8080"
+    volumes:
+      - ./bots_m2h/bot40/config.json:/freqtrade/user_data/config.json:ro
+      - ./bots_m2h/bot40/strategies:/freqtrade/user_data/strategies:ro
+      - ./bots_m2h/bot40/data:/freqtrade/user_data/data
+      - ./bots_m2h/bot40/models:/freqtrade/user_data/models
+      - ./trades:/freqtrade/user_data/trades
+      - ./logs:/freqtrade/user_data/logs
+      - ./frequi_installed:/freqtrade/freqtrade/rpc/api_server/ui/installed:ro
+      - ./bots_m2h/bot40/freqaimodels:/freqtrade/user_data/freqaimodels:ro
+    environment:
+      - TZ=UTC
+    command: >
+      trade --config /freqtrade/user_data/config.json --strategy MACrossFreqAI_2h --strategy-path /freqtrade/user_data/strategies --freqaimodel XGBoostMultiMACross --freqaimodel-path /freqtrade/user_data/freqaimodels --logfile /freqtrade/user_data/logs/freqtrade_bot40.log
