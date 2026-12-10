@@ -47,7 +47,10 @@
       "DASH/USDT:USDT",
       "ENJ/USDT:USDT",
       "TRX/USDT:USDT",
-      "XLM/USDT:USDT"
+      "XLM/USDT:USDT",
+      "POL/USDT:USDT",
+      "SUI/USDT:USDT",
+      "TAO/USDT:USDT"
     ],
     "pair_blacklist": []
   },

@@ -35,7 +35,6 @@ FEATURE_GROUPS = [
 START_DATE = "2024-06-14"  # кратно 7 и 30 дням от 2021-01-01 (1260 дней)
 END_TS = pd.Timestamp("2026-12-08 12:00:00", tz="UTC")
 TRAIN_DAYS = 365
-WMULT = 30.0
 SUB = 0.25
 SEED = 42
 THREADS = 4
@@ -67,15 +66,17 @@ def pair_worker(args: Tuple[str, List[str], List[str], List[str]]) -> Dict:
     d = raw[dp_feats].to_numpy(dtype=np.float32)
     DP = np.isfinite(d).all(axis=1) & (T >= start_ns)
 
+    # K1: r_k1_1444 — голова исхода сделки (обучение строго на барах m1, без фиктивных нулей вне сетапа!)
     x1 = raw[k1_feats].to_numpy(dtype=np.float32)
     x1[~np.isfinite(x1)] = np.nan
     y1 = ml.head_label(ohlcv, "r_k1_1444", "2h").to_numpy(dtype=np.float32)
     m1 = ml.setup_mask(ohlcv, "k1_1444", "2h").to_numpy(dtype=bool)
 
+    # K4: mae_13 — рыночная голова (маска веса m_any = head_mask("mae_13"), wmult=3.0, sub=0.25)
     x4 = raw[k4_feats].to_numpy(dtype=np.float32)
     x4[~np.isfinite(x4)] = np.nan
     y4 = ml.head_label(ohlcv, "mae_13", "2h").to_numpy(dtype=np.float32)
-    m4 = ml.setup_mask(ohlcv, "k4_1444", "2h").to_numpy(dtype=bool)
+    m4 = ml.head_mask(ohlcv, "mae_13", "2h").to_numpy(dtype=bool)
 
     # Сигналы правил для портфельного файла событий (vol_rank_365 >= 0.8, long)
     df_reset = ohlcv.reset_index()
@@ -109,6 +110,8 @@ def run_wf_and_save(
     sig_key: str,
     purge_bars: int,
     cadence: int,
+    is_outcome: bool,
+    wmult: float,
     out_dir: str,
     pf_name: str,
 ) -> None:
@@ -120,22 +123,37 @@ def run_wf_and_save(
     step_ns = cadence * mr_pool.DAY_NS
     purge_ns = purge_bars * 2 * 3600 * 10**9
     preds = {b["pair"]: np.full(len(b["T"]), np.nan, dtype=np.float64) for b in blocks}
+    min_rows = 200 if is_outcome else mr_pool.MIN_TRAIN_ROWS
 
     trained_wins = 0
     for ts_win in starts:
         s_ns = int(ts_win.as_unit("ns").value)
         xs, ys, ws = [], [], []
         for b in blocks:
-            tr, w = mr_pool.train_rows(
-                b["T"], b[y_key], b[fin_key], b[m_key], b["U"],
-                s_ns, TRAIN_DAYS, purge_ns, WMULT, SUB,
-            )
-            if tr.any():
-                xs.append(b[x_key][tr])
-                ys.append(b[y_key][tr])
-                ws.append(w)
+            if is_outcome:
+                # Как в gl_pooled.py: голова исхода обучается СТРОГО на барах своей маски с весом 1.0
+                tr = (
+                    (b["T"] >= s_ns - TRAIN_DAYS * mr_pool.DAY_NS)
+                    & (b["T"] < s_ns - purge_ns)
+                    & np.isfinite(b[y_key])
+                    & b[fin_key]
+                    & b[m_key]
+                )
+                if tr.any():
+                    xs.append(b[x_key][tr])
+                    ys.append(b[y_key][tr])
+                    ws.append(np.ones(int(tr.sum()), dtype=np.float32))
+            else:
+                tr, w = mr_pool.train_rows(
+                    b["T"], b[y_key], b[fin_key], b[m_key], b["U"],
+                    s_ns, TRAIN_DAYS, purge_ns, wmult, SUB,
+                )
+                if tr.any():
+                    xs.append(b[x_key][tr])
+                    ys.append(b[y_key][tr])
+                    ws.append(w)
         n = sum(len(y) for y in ys)
-        if n < mr_pool.MIN_TRAIN_ROWS:
+        if n < min_rows:
             continue
         params = dict(mr_pool.TRAIN_PARAMS)
         params["n_jobs"] = THREADS
@@ -171,7 +189,7 @@ def run_wf_and_save(
     pf_df = pd.DataFrame({"t": ev_t[order].astype(np.int64), head: ev_v[order].astype(np.float64)})
     pf_path = os.path.join(out_dir, "_pf", f"{pf_name}.feather")
     pf_df.to_feather(pf_path)
-    print(f"WF {head} (cadence={cadence}d, wmult={WMULT}): wins={trained_wins}/{len(starts)}, pf_events={len(pf_df)}, saved -> {out_dir} in {time.time()-t0:.1f}s", flush=True)
+    print(f"WF {head} (outcome={is_outcome}, cadence={cadence}d, wmult={wmult}): wins={trained_wins}/{len(starts)}, pf_events={len(pf_df)}, saved -> {out_dir} in {time.time()-t0:.1f}s", flush=True)
 
 
 def main() -> None:
@@ -183,7 +201,7 @@ def main() -> None:
     k1_feats = fj["r_k1_1444"]
     k4_feats = fj["mae_13"]
 
-    print(f"Building features for {len(pairs)} pairs (no SUSHI)...", flush=True)
+    print(f"Building features for {len(pairs)} pairs (no SUSHI), dp={len(dp_feats)}...", flush=True)
     with Pool(4) as pool:
         blocks = pool.map(pair_worker, [(p, dp_feats, k1_feats, k4_feats) for p in pairs])
 
@@ -191,7 +209,7 @@ def main() -> None:
         blocks,
         head="r_k1_1444",
         x_key="X1", y_key="Y1", m_key="M1", fin_key="fin1", sig_key="sig1",
-        purge_bars=24, cadence=7,
+        purge_bars=24, cadence=7, is_outcome=False, wmult=30.0,
         out_dir="/root/freqtrade-ai/pred_mr/k1_w30_s42",
         pf_name="K1",
     )
@@ -199,8 +217,8 @@ def main() -> None:
         blocks,
         head="mae_13",
         x_key="X4", y_key="Y4", m_key="M4", fin_key="fin4", sig_key="sig4",
-        purge_bars=13, cadence=30,
-        out_dir="/root/freqtrade-ai/pred_mr/k4_mae13_w30_s42",
+        purge_bars=13, cadence=30, is_outcome=False, wmult=3.0,
+        out_dir="/root/freqtrade-ai/pred_mr/k4_mae13_w3h_s42",
         pf_name="K4",
     )
 

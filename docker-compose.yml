@@ -42,6 +42,8 @@ services:
       - ./freqai_models_macross2h_mt:/freqtrade/user_data/freqai_models_macross2h_mt
       - ./freqai_models_macross2h_pf:/freqtrade/user_data/freqai_models_macross2h_pf
       - ./configs:/freqtrade/user_data/configs
+      - ./configs_mr:/freqtrade/user_data/configs_mr:ro
+      - ./pred_mr:/freqtrade/user_data/pred_mr
       - ./data:/freqtrade/user_data/data
       - ./models:/freqtrade/user_data/models
       - ./logs:/freqtrade/user_data/logs
@@ -61,6 +63,7 @@ services:
       - ./freqai_models_macross2h_pf/XGBoostRegressorMACross.py:/freqtrade/freqtrade/freqai/prediction_models/XGBoostRegressorMACross.py:ro
     environment:
       - TZ=UTC
+      - PYTHONPATH=/freqtrade:/freqtrade/analytics:/freqtrade/user_data/strategies_mr
     command: >
       webserver
       --config /freqtrade/user_data/config_webserver.json

@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 from pandas import DataFrame
 
-for _p in ("/home/dev/trade", "/home/dev/trade/analytics", "/freqtrade", os.path.dirname(os.path.abspath(__file__))):
+for _p in ("/home/dev/trade", "/home/dev/trade/analytics", "/freqtrade", "/freqtrade/user_data/strategies_mr", os.path.dirname(os.path.abspath(__file__))):
     if _p not in sys.path:
         sys.path.append(_p)
 

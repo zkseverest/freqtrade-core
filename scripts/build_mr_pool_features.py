@@ -91,10 +91,10 @@ def sample_pair_worker(args: Tuple[int, str, List[str]]) -> Tuple[pd.DataFrame, 
     rng = np.random.default_rng(SEED_SAMPLE + idx)
     u = rng.random(len(df))
 
-    # 1) ext_12 под маской k2_388 + 10% прочих
+    # 1) ext_12 под маской k2_388 СТРОГО (набор P@m_k2_388, other_frac = 0.0)
     y_ext = ml.head_label(df, "ext_12", "2h")
     m_k2 = ml.setup_mask(df, "k2_388", "2h").to_numpy(dtype=bool)
-    take_ext = w_base & y_ext.notna().to_numpy() & (m_k2 | (~m_k2 & (u < OTHER_FRAC)))
+    take_ext = w_base & y_ext.notna().to_numpy() & m_k2
     df_ext = feats.loc[take_ext].copy()
     df_ext["y"] = y_ext.loc[take_ext].to_numpy(dtype=np.float32)
     df_ext["date"] = df.index[take_ext]
